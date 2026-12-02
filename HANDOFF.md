@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-11-25
+reviewedAt: 2026-12-02
 ---
 
 # HANDOFF
@@ -108,3 +108,7 @@ Svensk text genomläst och sidan prövad i headless Chromium med mörkt läge, r
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla `index.html`.
 Pushat till `main` (d2d1781), Pages-bygget klart. Live på https://orgutveckling.se/konflikt/ och 404-sidan: samma preferenskontroll PASS (mörkt läge, reducerad rörelse, 200 % zoom vid 1280 och 390 px utan sidrullning, fokusringar i tvingade färger), och kopieringskvittot får systemfärgen Highlight i tvingade färger.
+
+## Funktionsrunda 2026-12-02, grenen `feat/2026-12-02`
+
+Ingen produktkod ändrad. De tio förslagen för repot i elwyn-dash `docs/proposals.json` saknar alla svar (inget `ja`), så inget av dem byggdes. Öppna punkter i `BACKLOG.md` kräver Patrik, PowerPoint, en manuell nedladdning eller ett annat repo, och gruppfiltret har kvar sitt villkor. Den enda punkten som gick att pröva ensam, utskriftsbredden i WebKit och Firefox (P3), gick inte att återskapa: 0 px överskott i alla tre motorerna, se `BACKLOG.md`.
