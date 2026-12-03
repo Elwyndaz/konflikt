@@ -63,7 +63,7 @@ const FILES = {
   expect('svensk bokstavsordning, Å sist', await page.locator('tbody tr').last().locator('td.text').innerText(), 'Ågotnes m.fl.');
 
   const row = page.locator('tbody tr', { hasText: 'Yuan m.fl.' });
-  const titel = row.locator('td.titel a');
+  const titel = row.locator('td.titel a').first();
   expect('titelns länk', await titel.getAttribute('href'), 'https://doi.org/10.1037/apl0001315');
   expect('titelns text', (await titel.innerText()).slice(0, 38), 'The paradox of team conflict revisited');
   expect('ingen länkkolumn kvar', await page.locator('thead th').count(), 11);
@@ -207,6 +207,12 @@ const FILES = {
     }), 'Jordan, Organisationsdiagnos syns märkt');
   }
   expect('unika rad-id', await page.evaluate(() => new Set([...document.querySelectorAll('tbody tr')].map((r) => r.id)).size), await page.locator('tbody tr').count());
+
+  // Fri fulltext: en länk under titeln för just de poster som har "oa" i sources.json, och den pekar dit.
+  const medOa = JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.json'), 'utf8')).filter((/** @type {{oa?: string}} */ r) => r.oa);
+  expect('Fri fulltext, länkar i ordning', await page.evaluate(() => [...document.querySelectorAll('tbody tr')].sort((a, b) => Number(a.cells[0].textContent) - Number(b.cells[0].textContent))
+    .flatMap((r) => [...r.querySelectorAll('td.titel a.fri')].map((a) => `${a.textContent} ${a.getAttribute('href')}`)).join('\n')), medOa.map((/** @type {{oa: string}} */ r) => 'Fri fulltext ' + r.oa).join('\n'));
+  if (!medOa.length) errors.push('ingen post har oa i sources.json: kör refresh.py');
 
   // COinS för Zotero: en span per rad, och Yuan-raden bär titel, tre författare, tidskrift och DOI.
   const coins = await page.evaluate(() => [...document.querySelectorAll('tbody tr')].map((r) => r.querySelectorAll('span.Z3988[title]').length === 1 ? r.id : '').filter(Boolean).length);

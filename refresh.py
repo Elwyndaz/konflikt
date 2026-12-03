@@ -3,7 +3,7 @@
     uv run python refresh.py      # sedan build.py och check_page.js, och läs git diff före commit
 
 FAIL (exit 1, inget skrivs) om Crossref anger att en källa är indragen. Annars skrivs färska citeringar
-till sources.json och dagens datum till CHECKED i build.py. Ingen e-postadress skickas (AGENTS.md).
+och OpenAlex länk till fri fulltext ("oa") till sources.json och dagens datum till CHECKED i build.py. Ingen e-postadress skickas (AGENTS.md).
 Crossref ser bara artikeln själv och täcker inte allt: ett PASS är inget intyg om att källan håller.
 """
 import json, re, sys, urllib.parse, urllib.request
@@ -45,7 +45,7 @@ if __name__ == "__main__":
     src = ROOT / "sources.json"
     text = src.read_text(encoding="utf-8")
     rows = json.loads(text)
-    indragna, obs, andrade, doier = [], [], 0, 0
+    indragna, obs, andrade, doier, fria = [], [], 0, 0, 0
     for nr, r in enumerate(rows, 1):
         doi = r["url"].partition("https://doi.org/")[2]
         if not doi:
@@ -61,6 +61,12 @@ if __name__ == "__main__":
         cit = work["is-referenced-by-count"]
         andrade += cit != r["cit"]
         r["cit"] = cit
+        # Fri fulltext enligt OpenAlex: bara länken sparas, aldrig filen (upphovsrätten, se CONTEXT.md).
+        oa = get("https://api.openalex.org/works/doi:" + urllib.parse.quote(doi) + "?select=open_access")["open_access"]
+        r.pop("oa", None)
+        if oa["is_oa"] and oa["oa_url"]:
+            r["oa"] = oa["oa_url"].replace("http://", "https://", 1)  # hdl.handle.net anges med http, build.py kräver https
+            fria += 1
         text = text.replace(gammal, line(r))
 
     if indragna:
@@ -72,5 +78,5 @@ if __name__ == "__main__":
     assert n == 1, "CHECKED hittades inte i build.py"
     src.write_text(text, encoding="utf-8", newline="\n")
     bygg.write_text(kod, encoding="utf-8", newline="\n")
-    print(f"PASS: {doier} DOI utan indragning, {andrade} citeringstal ändrade, CHECKED = {idag}"
+    print(f"PASS: {doier} DOI utan indragning, {andrade} citeringstal ändrade, {fria} med fri fulltext, CHECKED = {idag}"
           + ("\n  OBS, andra uppdateringar hos Crossref:\n  " + "\n  ".join(obs) if obs else ""))

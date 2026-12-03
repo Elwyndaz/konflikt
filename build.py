@@ -76,6 +76,8 @@ for nr, r in enumerate(rows, 1):
     rid = anchor(r["cite"], r["ar"])
     assert rid not in ids, f"rad {nr}: id {rid} finns redan (samma cite och år), länkar till raden blir tvetydiga"
     ids.add(rid)
+    assert r.get("oa", "https://").startswith("https://"), f"rad {nr}: oa-länk utan https"
+    fri = f'<a class="fri" href="{escape(r["oa"])}" rel="noopener">Fri fulltext</a>' if r.get("oa") else ""
     g, cit = r["grupp"], r["cit"]
     cit_sort = "" if cit is None else cit
     cit_text = "" if cit is None else nbsp(f"{cit:,}".replace(",", " "))
@@ -83,7 +85,7 @@ for nr, r in enumerate(rows, 1):
         f'<tr id="{rid}"><td class="num" data-sort="{nr}">{nr}</td>'
         f'<td data-sort="{g}"><span class="grupp grupp-{g.lower()}" title="{GROUPS[g]}">{g}</span></td>'
         f'<td class="text">{escape(r["kort"])}</td>'
-        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a>{coins(r, titel, year)}</td>'
+        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a>{fri}{coins(r, titel, year)}</td>'
         f'<td class="num" data-sort="{r["ar"] or ""}">{year}</td>'
         f'<td class="num" data-sort="{cit_sort}">{cit_text}</td>'
         f'<td class="bred">{escape(nbsp(r["pop"]))}</td>'
