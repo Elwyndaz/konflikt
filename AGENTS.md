@@ -13,12 +13,16 @@ STYLE_CSS=C:/dev/elwyndaz.github.io/style.css node check_page.js   # i en worktr
 
 Ändra data i `sources.json`, aldrig i `index.html`. Bygg, kör alla tre, committa båda filerna.
 
+Före ett nytt föredrag: `uv run python refresh.py`, sedan de tre ovan. Det frågar Crossref och OpenAlex om varje DOI (72 anrop, utan nyckel och utan e-postadress), stannar med FAIL om en källa är indragen, och skriver annars citeringar, `oa`-länkar och `CHECKED`. Läs `git diff` före commit: skriptet ändrar `sources.json` och `build.py`. Raderna under OBS och APA är larm att läsa, inte fel.
+
 ## Källarbete
 
 - **Filnamn ljuger.** Två nedladdade PDF:er var byte för byte samma fil som en annan artikel. Kör `cmp` mot syskonfilerna eller sök på förstaförfattarens namn i texten innan filnamnet litas på.
 - **Tre nivåer av kontroll, antecknade per påstående:** fulltext, abstract, andrahand. En siffra som står på en bild ska vara kontrollerad minst i artikelns eget abstract. Skriv nivån i läslistan när påståendet skrivs, inte efteråt.
 - **Läs abstractet även för källor som bara citeras i förbifarten.** Det hittade två saker: en siffra som bara var belagd i andra hand stod ordagrant i originalets abstract, och ett påstående i manuset var snedare än källan (artikeln gav stöd åt modellen, manuset nämnde bara förbehållet).
 - **Öppna API:er, i den här ordningen:** Crossref (`api.crossref.org/works/<doi>`) för författare, full titel, volym, sidor och `is-referenced-by-count`. OpenAlex (`api.openalex.org/works/doi:<doi>`, fältet `abstract_inverted_index`) för abstract. Saknas det (vanligt för Elsevier och Springer): Semantic Scholar (`/graph/v1/paper/DOI:<doi>?fields=abstract`), sedan PubMed E-utilities (`esearch` på `<doi>[doi]`, `efetch` med `rettype=abstract`). Förlagens egna sidor svarar med inloggning eller kakruta, men Springer (link.springer.com) har hela abstractet i metataggen `dc.description` i den råa HTML:en.
+- **OpenAlex utan nyckel räcker för uppslag per DOI** (prövat 2026-12-03): svarshuvudet `X-RateLimit-Limit` säger 1000 per dag, och ett uppslag på `works/doi:<doi>` kostar 0 (`X-RateLimit-Credits-Used: 0`, 1000 kvar efter drygt 70 anrop). Uppgiften om 100 credits per dag gick inte att bekräfta. Sökningar och listor är inte prövade.
+- **Crossref visar indragningar i `updated-by`** (`type: retraction`, ofta två notiser för samma indragning: `source: publisher` och `retraction-watch`). Rättelser står i samma fält med `type: correction`.
 - **Skicka aldrig en e-postadress till ett API.** Crossref och OpenAlex svarar utan `mailto=`. Säg det uttryckligen i varje agentprompt som får webbverktyg.
 - **Crossref-citeringar är lägre än Google Scholar** (bara verk med DOI räknas). Jämför inom listan, inte mot Scholar. Lågt tal betyder oftast ny artikel.
 - **Databasernas år är ofta nätåret.** APA vill ha tryckåret: ta volym, häfte och år ur Crossref `published-print`.
@@ -57,6 +61,7 @@ STYLE_CSS=C:/dev/elwyndaz.github.io/style.css node check_page.js   # i en worktr
 - **Klistrade celler kräver `border-collapse:separate`.** Med `collapse` följer kantlinjerna inte med och innehåll lyser igenom. En klistrad kolumn i mobil åt 70 % av bredden: slå bara på den från 760 px.
 - **Pröva bredare än den egna testskärmen.** Första versionen testades vid 1440 och 375 px och rullade i sidled på en bred skärm fast allt hade rymts: sajtens `.wrap` är låst till 1440 px och tabellen hade `width:max-content` med fasta kolumnbredder. Nu: `.wrap{max-width:none}` på den här sidan, `width:100%` på tabellen och bara `min-width` på textkolumnerna. `check_page.js` kräver noll sidrullning vid 1920 och 2560 px.
 - **Tomma värden sorteras sist åt båda hållen,** annars fyller de toppen vid fallande sortering.
+- **Rad-id och `:target`:** raden hamnar under de två klistrade huvudena utan `scroll-margin-top` på `tr:target`. I testet: mät märkningen på något bara den utpekade raden har (kantstrecket), inte på bakgrunden, som en rad under muspekaren delar.
 - **`sed` med bakstreck i Git Bash på Windows felar** ("Invalid back reference"). Använd redigeringsverktyget för CSS med `\2195` och liknande.
 
 ## Arbetssätt

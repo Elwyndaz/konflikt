@@ -4,14 +4,14 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-02
+reviewedAt: 2026-12-03
 ---
 
 # HANDOFF
 
 Bildspelet ligger sedan 2026-09-21 i repot som `konfliktkompetens.pptx`, med en nedladdningsruta överst på sidan. Filstorleken står i klartext i `template.html`: byts filen ut måste siffran följa med. Beslutet att publicera hela filen, talarstöd och allt, står i `CONTEXT.md`.
 
-Sidan byggdes och publicerades 2026-09-18. Citeringar och abstract hämtades samma dag (datumet står som `CHECKED` i `build.py`, ändra det när siffrorna hämtas om).
+Sidan byggdes och publicerades 2026-09-18, och abstracten hämtades samma dag. Citeringarna hämtas om med `refresh.py`, som skriver datumet till `CHECKED` i `build.py` (senast 2026-12-03).
 
 En oberoende omkörning av hela uppdraget (analys, läslista med 38 källor, 28 bilder, metod) ligger i arbetsmappens undermapp `claude\` sedan 2026-09-18 kl. 16:30. Den svarar på två av P1-punkterna, se `BACKLOG.md`. Inget därifrån är infört i v3 eller i `sources.json`.
 
@@ -112,3 +112,18 @@ Pushat till `main` (d2d1781), Pages-bygget klart. Live på https://orgutveckling
 ## Funktionsrunda 2026-12-02, grenen `feat/2026-12-02`
 
 Ingen produktkod ändrad. De tio förslagen för repot i elwyn-dash `docs/proposals.json` saknar alla svar (inget `ja`), så inget av dem byggdes. Öppna punkter i `BACKLOG.md` kräver Patrik, PowerPoint, en manuell nedladdning eller ett annat repo, och gruppfiltret har kvar sitt villkor. Den enda punkten som gick att pröva ensam, utskriftsbredden i WebKit och Firefox (P3), gick inte att återskapa: 0 px överskott i alla tre motorerna, se `BACKLOG.md`.
+
+## Godkända förslag 2026-12-03, grenen `ja/2026-12-03`
+
+De sex förslag Patrik godkände 2026-12-02 är byggda, ett per commit med förslagets id i meddelandet. Bevis och siffror står i `BACKLOG.md` under Sidan.
+
+- `ab98247db4fe9a3d`: eget id per rad (`#jordan-2014`), raden märks ut via `:target`.
+- `eb10e7327c323c38`: knapp som kopierar hela referenslistan i APA-ordning.
+- `df0059022be0eb74`: dold COinS-span per rad för Zotero. Inte prövad i riktiga Zotero, öppen punkt i `BACKLOG.md`.
+- `4dfa9eeb54a43842`: `refresh.py`, larm om indragna källor och färska citeringar. Kört: ingen indragen, 33 tal ändrade, `CHECKED` 2026-12-03.
+- `6c99c26b3b5e3ab3`: "Fri fulltext" under titeln för 11 av 36 DOI, länkar ur OpenAlex.
+- `7fad821742ca0bf9`: APA-posterna jämförda med Crossref i `refresh.py`, utan Citation.js. En avvikelse (Jäppinen).
+
+Nytt att ta ställning till: två rättelser hos Crossref (Behfar m.fl., Itzchakov m.fl.), se `BACKLOG.md`. `sources.json` fick en formändring: rad 31 hade ett blanksteg för lite, och varje post måste nu stå på en egen rad som `json.dumps` skriver den.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS, `refresh.py` PASS.
