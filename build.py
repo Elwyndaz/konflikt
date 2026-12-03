@@ -2,7 +2,7 @@
 Skriver en rad PASS eller kastar AssertionError med vad som är fel i datat.
 Sidan ligger på orgutveckling.se/konflikt och lånar sajtens /style.css direkt.
 """
-import hashlib, json, re, sys
+import hashlib, json, re, sys, unicodedata
 from html import escape
 from pathlib import Path
 
@@ -25,12 +25,18 @@ def nbsp(s):
     return re.sub(r"(?<=\d) (?=\d{3}\b)", chr(0xA0), s)  # hårt blanksteg, så 4 040 inte bryts
 
 
+def anchor(cite, year):
+    """Radens id, så att bildspel och mejl kan länka till en källa: Yuan m.fl. 2026 -> yuan-2026, u.å. -> -ua."""
+    s = unicodedata.normalize("NFKD", cite.replace(" m.fl.", "").replace("'", "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") + "-" + (str(year) if year else "ua")
+
+
 def cell_copy(html, label):
     return f'<span class="ref">{html}</span>{COPY.format(label=label)}'
 
 
 rows = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
-out = []
+out, ids = [], set()
 for nr, r in enumerate(rows, 1):
     year = str(r["ar"]) if r["ar"] else "u.å."
     assert r["grupp"] in GROUPS, f"rad {nr}: okänd grupp"
@@ -46,11 +52,14 @@ for nr, r in enumerate(rows, 1):
     rest = r["apa"].split(f"({year}). ", 1)[1]
     titel = r.get("titel") or (rest.split("*")[1] if rest.startswith("*") else rest.split(" *")[0]).rstrip(".")
     assert 10 < len(titel) < 200 and "(Red.)" not in titel, f"rad {nr}: orimlig titel {titel[:60]!r}, sätt 'titel' i sources.json"
+    rid = anchor(r["cite"], r["ar"])
+    assert rid not in ids, f"rad {nr}: id {rid} finns redan (samma cite och år), länkar till raden blir tvetydiga"
+    ids.add(rid)
     g, cit = r["grupp"], r["cit"]
     cit_sort = "" if cit is None else cit
     cit_text = "" if cit is None else nbsp(f"{cit:,}".replace(",", " "))
     out.append(
-        f'<tr><td class="num" data-sort="{nr}">{nr}</td>'
+        f'<tr id="{rid}"><td class="num" data-sort="{nr}">{nr}</td>'
         f'<td data-sort="{g}"><span class="grupp grupp-{g.lower()}" title="{GROUPS[g]}">{g}</span></td>'
         f'<td class="text">{escape(r["kort"])}</td>'
         f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a></td>'

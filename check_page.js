@@ -175,6 +175,20 @@ const FILES = {
     if (underHuvud) errors.push(`översta raden vid ${width}px: ${underHuvud}`);
   }
 
+  // Länk till en enskild källa: raden ska finnas, märkas ut och synas (inte ligga under sidhuvudet eller tabellhuvudet).
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('about:blank'); // ny inladdning, så som den som följer länken kommer
+    await page.goto('http://localhost/konflikt/#jordan-2014');
+    expect(`#jordan-2014 vid ${width}px`, await page.evaluate(() => {
+      const tr = document.querySelector('tr:target'), td = tr?.querySelector('td.text'), q = td?.getBoundingClientRect();
+      if (!tr || !td || !q) return 'ingen rad';
+      const hit = document.elementFromPoint(q.left + 20, q.top + 5);
+      return `${td.textContent} ${td.contains(hit) ? 'syns' : 'dold'} ${getComputedStyle(/** @type {HTMLTableRowElement} */ (tr).cells[0]).boxShadow !== 'none' ? 'märkt' : 'omärkt'}`;
+    }), 'Jordan, Organisationsdiagnos syns märkt');
+  }
+  expect('unika rad-id', await page.evaluate(() => new Set([...document.querySelectorAll('tbody tr')].map((r) => r.id)).size), await page.locator('tbody tr').count());
+
   // Utan urklipp ska sidan säga att kopieringen misslyckades, inte kasta ett ohanterat fel.
   const utan = await browser.newPage();
   utan.on('pageerror', (e) => errors.push('js-fel utan urklipp: ' + e.message));
