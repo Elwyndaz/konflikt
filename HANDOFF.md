@@ -127,3 +127,4 @@ De sex förslag Patrik godkände 2026-12-02 är byggda, ett per commit med förs
 Nytt att ta ställning till: två rättelser hos Crossref (Behfar m.fl., Itzchakov m.fl.), se `BACKLOG.md`. `sources.json` fick en formändring: rad 31 hade ett blanksteg för lite, och varje post måste nu stå på en egen rad som `json.dumps` skriver den.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS, `refresh.py` PASS.
+Pushat till `main` (cf3d362), Pages-bygget klart. Live på https://orgutveckling.se/konflikt/ med `app.js?v=a732b259`: `index.html` byte för byte lika med `main`, `/konflikt/#jordan-2014` visar och märker raden, 11 länkar Fri fulltext, 42 COinS-spans, knappen ger 42 referenser i urklipp (Almost först, Ågotnes sist), citeringsdatum 2026-12-03, inga JS-fel. De tre fria länkarna hos Wiley och PeerJ svarar 403 även i headless Chromium, så de är inte bekräftade.
