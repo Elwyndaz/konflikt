@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).parent
-CHECKED = "2026-09-18"  # datum då citeringar och abstract hämtades
+CHECKED = "2026-12-03"  # datum då citeringarna hämtades, skrivs av refresh.py
 GROUPS = {"A": "Läs hela", "B": "Abstract plus ett ställe", "C": "Bara abstract", "D": "Hoppa över"}
 COPY = ('<button type="button" class="kopiera" aria-label="Kopiera {label}" title="Kopiera">'
         '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4"/>'
