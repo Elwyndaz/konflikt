@@ -208,6 +208,14 @@ const FILES = {
   }
   expect('unika rad-id', await page.evaluate(() => new Set([...document.querySelectorAll('tbody tr')].map((r) => r.id)).size), await page.locator('tbody tr').count());
 
+  // COinS för Zotero: en span per rad, och Yuan-raden bär titel, tre författare, tidskrift och DOI.
+  const coins = await page.evaluate(() => [...document.querySelectorAll('tbody tr')].map((r) => r.querySelectorAll('span.Z3988[title]').length === 1 ? r.id : '').filter(Boolean).length);
+  expect('COinS per rad', coins, await page.locator('tbody tr').count());
+  const kev = new URLSearchParams(await page.locator('#yuan-2026 span.Z3988').getAttribute('title') || '');
+  expect('COinS för Yuan m.fl.', [kev.get('rft.atitle')?.slice(0, 38), kev.getAll('rft.au').join('; '), kev.get('rft.jtitle'), kev.get('rft.volume'), kev.get('rft.issue'), kev.get('rft.pages'), kev.get('rft.date'), kev.get('rft_id')].join(' | '),
+    'The paradox of team conflict revisited | Yuan, Z.; Yin, J.; Sun, J. | Journal of Applied Psychology | 111 | 2 | 195–224 | 2026 | info:doi/10.1037/apl0001315');
+  expect('COinS syns inte', await page.evaluate(() => [...document.querySelectorAll('span.Z3988')].filter((s) => s.getClientRects().length && s.getBoundingClientRect().width).length), 0);
+
   // Utan urklipp ska sidan säga att kopieringen misslyckades, inte kasta ett ohanterat fel.
   const utan = await browser.newPage();
   utan.on('pageerror', (e) => errors.push('js-fel utan urklipp: ' + e.message));

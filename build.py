@@ -5,6 +5,7 @@ Sidan ligger på orgutveckling.se/konflikt och lånar sajtens /style.css direkt.
 import hashlib, json, re, sys, unicodedata
 from html import escape
 from pathlib import Path
+from urllib.parse import urlencode
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).parent
@@ -29,6 +30,26 @@ def anchor(cite, year):
     """Radens id, så att bildspel och mejl kan länka till en källa: Yuan m.fl. 2026 -> yuan-2026, u.å. -> -ua."""
     s = unicodedata.normalize("NFKD", cite.replace(" m.fl.", "").replace("'", "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-") + "-" + (str(year) if year else "ua")
+
+
+def coins(r, titel, year):
+    """Dold COinS-span (Z39.88): Zotero-tillägget hittar alla rader och erbjuder att spara dem på en gång."""
+    forf = r["apa"].split(f" ({year}).")[0]
+    namn = re.findall(r"([^,&]+), ((?:[A-ZÅÄÖ]\. ?)+)(?:, |$)", forf)
+    au = [f"{e.strip()}, {f.strip()}" for e, f in namn]
+    # Kontroll att tolkningen är hel: namnen ihopsatta igen ska ge APA-postens författardel. Utan komma: en organisation.
+    assert ", ".join(au[:-1] + ["& " * (len(au) > 1) + au[-1]]) == forf if "," in forf else not au, f"författarna gick inte att läsa: {forf!r}"
+    tidskrift = re.search(r"\*([^*]+), (\d+)\*(?:\((\d+)\))?, (?:Artikel )?([^.]+)\.$", r["apa"])
+    kv = [("ctx_ver", "Z39.88-2004"), ("rft.date", str(r["ar"] or ""))]
+    kv += [("rft.au", a) for a in au] or [("rft.aucorp", forf.rstrip("."))]
+    if tidskrift:
+        kv += [("rft_val_fmt", "info:ofi/fmt:kev:mtx:journal"), ("rft.genre", "article"), ("rft.atitle", titel)]
+        kv += [(k, v) for k, v in zip(("rft.jtitle", "rft.volume", "rft.issue", "rft.pages"), tidskrift.groups()) if v]
+    else:
+        kv += [("rft_val_fmt", "info:ofi/fmt:kev:mtx:book"), ("rft.genre", "book"), ("rft.btitle", titel)]
+    doi = r["url"].partition("https://doi.org/")[2]
+    kv.append(("rft_id", f"info:doi/{doi}" if doi else r["url"]))
+    return f'<span class="Z3988" title="{escape(urlencode(kv))}"></span>'
 
 
 def cell_copy(html, label):
@@ -62,7 +83,7 @@ for nr, r in enumerate(rows, 1):
         f'<tr id="{rid}"><td class="num" data-sort="{nr}">{nr}</td>'
         f'<td data-sort="{g}"><span class="grupp grupp-{g.lower()}" title="{GROUPS[g]}">{g}</span></td>'
         f'<td class="text">{escape(r["kort"])}</td>'
-        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a></td>'
+        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a>{coins(r, titel, year)}</td>'
         f'<td class="num" data-sort="{r["ar"] or ""}">{year}</td>'
         f'<td class="num" data-sort="{cit_sort}">{cit_text}</td>'
         f'<td class="bred">{escape(nbsp(r["pop"]))}</td>'
