@@ -81,6 +81,25 @@ const FILES = {
   });
   if (!html.includes('<i>Journal of Applied Psychology, 111</i>')) errors.push('kursiven följde inte med i kopian: ' + html.slice(0, 120));
 
+  // Hela listan: en referens per rad i APA:s bokstavsordning, kursiven med, och kvittot säger bara antalet.
+  const antal = await page.locator('tbody tr').count();
+  await page.getByRole('button', { name: 'Kopiera hela referenslistan' }).click();
+  await page.locator('#alla', { hasText: 'Kopierat' }).waitFor();
+  await page.waitForFunction(() => document.getElementById('status')?.textContent?.includes('referenser'));
+  expect('kvitto för hela listan', await page.locator('#status').textContent(), `Kopierat: ${antal} referenser i bokstavsordning`);
+  const lista = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    return { text: await navigator.clipboard.readText(), html: await (await item.getType('text/html')).text() };
+  });
+  const rader = lista.text.split('\n');
+  const plats = (/** @type {string} */ b) => rader.findIndex((r) => r.startsWith(b));
+  expect('hela listan: antal', rader.length, antal);
+  expect('hela listan: stycken i html', lista.html.split('<p ').length - 1, antal);
+  expect('hela listan: först och sist', rader[0].slice(0, 6) + ' ' + rader[antal - 1].slice(0, 7), 'Almost Ågotnes');
+  expect('hela listan: ordning (DeChurch, de Wit; Jordan u.å., 2002, 2013, 2014; Zahlquist, Zapf)',
+    ['DeChurch', 'de Wit', 'Jordan, T. (u.å.)', 'Jordan, T. (2002)', 'Jordan, T. (2013)', 'Jordan, T. (2014)', 'Zahlquist', 'Zapf'].map(plats).every((p, i, a) => p >= 0 && (i === 0 || p > a[i - 1])), true);
+  if (!lista.html.includes('<i>Journal of Applied Psychology, 111</i>')) errors.push('kursiven följde inte med i hela listan');
+
   // Tvingade färger (Windows kontrastteman) tog bort kvittots bakgrund: kopierad och okopierad knapp såg likadana ut.
   await page.emulateMedia({ forcedColors: 'active' });
   const kvittoSyns = await page.evaluate(() => {

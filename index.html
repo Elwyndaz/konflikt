@@ -39,9 +39,10 @@
 /* 44 px hög tryckyta utan att rutan växer: utfyllnaden tas tillbaka med negativ marginal. */
 .hamta p a{display:inline-block;padding:11px 0;margin:-11px 0}
 .hamta a:hover{color:var(--accent)}
+.allt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:26px;font-size:14px;color:var(--brod)}
 /* Sajtens .wrap är låst till 1440 px. Här släpps taket: på en bred skärm ska hela tabellen rymmas utan sidrullning, och rubriken ska linjera med tabellens vänsterkant. */
 .wrap{max-width:none}
-.tabellram{margin:clamp(32px,4vw,56px) 0 0;max-height:78vh;overflow:auto;border:1px solid var(--linje);background:var(--papper)}
+.tabellram{margin:18px 0 0;max-height:78vh;overflow:auto;border:1px solid var(--linje);background:var(--papper)}
 /* separate, inte collapse: med collapse följer kantlinjerna inte med klistrade celler och innehåll lyser igenom. */
 /* width:100 %, inte max-content: textkolumnerna krymper till sin min-width innan ramen börjar rulla, och växer när det finns plats. */
 .kallor{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -106,7 +107,7 @@
   .kallor th button{min-height:0;padding:0}
   .kallor th[data-type] button::after{content:none}
   .kallor td:has(.kopiera){padding-right:4px}
-  .kopiera{display:none}
+  .kopiera,.allt{display:none}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
@@ -133,6 +134,8 @@
     <p><a href="konfliktkompetens.pptx" download>Ladda ner bildspelet</a></p>
     <p>PowerPoint, 277&nbsp;kB. 37 bilder, varav sju dolda extrabilder. Talarstöd och fullständiga källhänvisningar ligger i anteckningsfältet.</p>
   </div>
+
+  <p class="allt"><button type="button" id="alla" class="btn-outline">Kopiera hela referenslistan</button> <span>Alla 42 i bokstavsordning, med kursiv och hängande indrag för Word.</span></p>
 
   <div class="tabellram" tabindex="0" role="region" aria-label="Källtabell, går att rulla i sidled">
     <table class="kallor">
@@ -194,6 +197,6 @@
 </div>
 </main>
 
-<script src="app.js?v=0e6246c1"></script>
+<script src="app.js?v=a732b259"></script>
 </body>
 </html>

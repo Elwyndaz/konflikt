@@ -43,17 +43,21 @@ body.addEventListener('focusin', (e) => {
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 
-body.addEventListener('click', async (e) => {
-  const btn = /** @type {Element} */ (e.target).closest('button.kopiera');
-  const ref = btn?.closest('td')?.querySelector('.ref');
-  if (!btn || !ref) return;
-  const text = ref.textContent ?? '';
+const FEL = 'Kunde inte kopiera. Markera texten och kopiera för hand.';
+
+/**
+ * Skriver till urklipp och kvitterar i statusraden. Ger false när urklippet inte gick att nå.
+ * @param {string} text
+ * @param {string} html
+ * @param {string} klart
+ */
+async function kopiera(text, html, klart) {
   let ok = true;
   try {
     // text/html följer med så att kursiven överlever inklistring i Word.
     await navigator.clipboard.write([new ClipboardItem({
       'text/plain': new Blob([text], { type: 'text/plain' }),
-      'text/html': new Blob([ref.innerHTML], { type: 'text/html' }),
+      'text/html': new Blob([html], { type: 'text/html' }),
     })]);
   } catch {
     // Urklipp kan saknas helt (osäker kontext) eller nekas av webbläsaren: säg det i stället för att tiga.
@@ -61,8 +65,33 @@ body.addEventListener('click', async (e) => {
   }
   // Töm först: samma text två gånger i rad läses annars inte upp igen.
   kvitto.textContent = '';
-  setTimeout(() => { kvitto.textContent = ok ? 'Kopierat: ' + text : 'Kunde inte kopiera. Markera texten och kopiera för hand.'; }, 50);
-  if (!ok) return;
+  setTimeout(() => { kvitto.textContent = ok ? klart : FEL; }, 50);
+  return ok;
+}
+
+body.addEventListener('click', async (e) => {
+  const btn = /** @type {Element} */ (e.target).closest('button.kopiera');
+  const ref = btn?.closest('td')?.querySelector('.ref');
+  if (!btn || !ref) return;
+  const text = ref.textContent ?? '';
+  if (!await kopiera(text, ref.innerHTML, 'Kopierat: ' + text)) return;
   btn.classList.add('klar');
   setTimeout(() => btn.classList.remove('klar'), 1500);
+});
+
+// Hela referenslistan i ett klipp. Tabellen står i läsordning, APA vill ha bokstavsordning: efternamnet bokstav för
+// bokstav (DeChurch före de Wit, därför utan blanksteg), och verk utan år före dem med årtal.
+const alla = /** @type {HTMLButtonElement} */ (document.getElementById('alla'));
+const allaText = alla.textContent;
+alla.addEventListener('click', async () => {
+  /** @param {Element} r */
+  const key = (r) => (r.textContent ?? '').replace(/^[^,.]+/, (namn) => namn.replace(/\s/g, '')).replace('(u.å.)', '(0)');
+  const refs = [...body.querySelectorAll('td.apa .ref')].sort((a, b) => key(a).localeCompare(key(b), 'sv'));
+  // Ett stycke per referens med hängande indrag, så att listan är färdig i Word.
+  const html = refs.map((r) => `<p style="margin:0 0 0 1.27cm;text-indent:-1.27cm">${r.innerHTML}</p>`).join('');
+  // Kvittot säger bara antalet: hela listan uppläst vore 42 referenser i ett svep.
+  const klart = `Kopierat: ${refs.length} referenser i bokstavsordning`;
+  const ok = await kopiera(refs.map((r) => r.textContent).join('\n'), html, klart);
+  alla.textContent = ok ? klart : 'Kunde inte kopiera';
+  setTimeout(() => { alla.textContent = allaText; }, 2500);
 });
