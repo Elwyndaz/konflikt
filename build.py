@@ -52,8 +52,9 @@ def coins(r, titel, year):
     return f'<span class="Z3988" title="{escape(urlencode(kv))}"></span>'
 
 
-def cell_copy(html, label):
-    return f'<span class="ref">{html}</span>{COPY.format(label=label)}'
+def cell_copy(html, label, kalla):
+    # Källan i namnet: 126 knappar med tre likadana namn gick inte att skilja åt med skärmläsare eller röststyrning.
+    return f'<span class="ref">{html}</span>{COPY.format(label=escape(f"{label} för {kalla}"))}'
 
 
 rows = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
@@ -90,9 +91,9 @@ for nr, r in enumerate(rows, 1):
         f'<td class="num" data-sort="{cit_sort}">{cit_text}</td>'
         f'<td class="bred">{escape(nbsp(r["pop"]))}</td>'
         f'<td class="halvbred" data-sort="{r.get("n", "")}">{escape(nbsp(r["studier"] or ""))}</td>'
-        f'<td class="apa">{cell_copy(apa, "APA-referensen")}</td>'
-        f'<td class="kort">{cell_copy(escape(lopande), "hänvisningen i löptext")}</td>'
-        f'<td class="kort">{cell_copy(escape(parentes), "hänvisningen inom parentes")}</td></tr>'
+        f'<td class="apa">{cell_copy(apa, "APA-referensen", lopande)}</td>'
+        f'<td class="kort">{cell_copy(escape(lopande), "hänvisningen i löptext", lopande)}</td>'
+        f'<td class="kort">{cell_copy(escape(parentes), "hänvisningen inom parentes", lopande)}</td></tr>'
     )
 
 HEAD = [("#", "num", "ascending"), ("Grupp", "", ""), ("Text", "", ""), ("Titel", "", ""), ("År", "num", ""),

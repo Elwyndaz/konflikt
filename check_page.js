@@ -70,8 +70,12 @@ const FILES = {
   // Klicket returnerar innan den asynkrona skrivningen är klar: vänta på klassen som sätts efteråt.
   const copy = async (label) => {
     await row.getByRole('button', { name: label }).click();
-    await row.locator(`button.klar[aria-label="${label}"]`).waitFor();
+    await row.locator(`button.klar[aria-label^="${label}"]`).waitFor();
   };
+  // 126 kopieringsknappar hade tre namn: med skärmläsare eller röststyrning gick det inte att veta vilken källa knappen gällde.
+  const namn = await page.locator('button.kopiera').evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
+  expect('kopieringsknappar med unikt namn', new Set(namn).size, namn.length);
+  expect('knappnamnet säger källan', await row.locator('td.apa button.kopiera').getAttribute('aria-label'), 'Kopiera APA-referensen för Yuan m.fl. (2026)');
   await copy('Kopiera hänvisningen inom parentes');
   expect('kopierad parentes', await page.evaluate(() => navigator.clipboard.readText()), '(Yuan m.fl., 2026)');
   await copy('Kopiera APA-referensen');
