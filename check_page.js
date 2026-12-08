@@ -207,8 +207,10 @@ const FILES = {
       const tr = document.querySelector('tr:target'), td = tr?.querySelector('td.text'), q = td?.getBoundingClientRect();
       if (!tr || !td || !q) return 'ingen rad';
       const hit = document.elementFromPoint(q.left + 20, q.top + 5);
-      return `${td.textContent} ${td.contains(hit) ? 'syns' : 'dold'} ${getComputedStyle(/** @type {HTMLTableRowElement} */ (tr).cells[0]).boxShadow !== 'none' ? 'märkt' : 'omärkt'}`;
-    }), 'Jordan, Organisationsdiagnos syns märkt');
+      // Sajtens scroll-padding-top tar sidhuvudet; raden ska bara klara tabellhuvudet, inte få ett dubbelt avstånd.
+      const gap = q.top - (document.querySelector('.kallor thead th')?.getBoundingClientRect().bottom ?? 0);
+      return `${td.textContent} ${td.contains(hit) ? 'syns' : 'dold'} ${getComputedStyle(/** @type {HTMLTableRowElement} */ (tr).cells[0]).boxShadow !== 'none' ? 'märkt' : 'omärkt'} ${gap >= 0 && gap <= 24 ? 'nära' : `${Math.round(gap)} px under tabellhuvudet`}`;
+    }), 'Jordan, Organisationsdiagnos syns märkt nära');
   }
   expect('unika rad-id', await page.evaluate(() => new Set([...document.querySelectorAll('tbody tr')].map((r) => r.id)).size), await page.locator('tbody tr').count());
 
