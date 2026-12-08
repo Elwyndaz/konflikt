@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-03
+reviewedAt: 2026-12-08
 ---
 
 # HANDOFF
@@ -128,3 +128,9 @@ Nytt att ta ställning till: två rättelser hos Crossref (Behfar m.fl., Itzchak
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS, `refresh.py` PASS.
 Pushat till `main` (cf3d362), Pages-bygget klart. Live på https://orgutveckling.se/konflikt/ med `app.js?v=a732b259`: `index.html` byte för byte lika med `main`, `/konflikt/#jordan-2014` visar och märker raden, 11 länkar Fri fulltext, 42 COinS-spans, knappen ger 42 referenser i urklipp (Almost först, Ågotnes sist), citeringsdatum 2026-12-03, inga JS-fel. De tre fria länkarna hos Wiley och PeerJ svarar 403 även i headless Chromium, så de är inte bekräftade.
+
+## Nattrunda 2026-12-08, grenen `natt3/2026-12-08`
+
+Inga öppna punkter i `BACKLOG.md` gick att bygga ensam: presentationspunkterna gäller PowerPoint och arbetsmappen, de Wit och Zotero kräver en vanlig webbläsare, CLS hör till sajtens `style.css` och gruppfiltret har kvar sitt villkor. Sidan genomgången i stället, ett fynd rättat: de 126 kopieringsknapparna hade tre namn, nu säger varje namn källan ("Kopiera APA-referensen för Yuan m.fl. (2026)"), se `BACKLOG.md`. Rättelserna till Behfar och Itzchakov delvis utredda: DOI:erna i punkten är notiserna, texten går inte att nå från skript.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla `index.html` (3 unika knappnamn mot 126).
