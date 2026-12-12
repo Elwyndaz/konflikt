@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-08
+reviewedAt: 2026-12-12
 ---
 
 # HANDOFF
@@ -134,3 +134,7 @@ Pushat till `main` (cf3d362), Pages-bygget klart. Live på https://orgutveckling
 Inga öppna punkter i `BACKLOG.md` gick att bygga ensam: presentationspunkterna gäller PowerPoint och arbetsmappen, de Wit och Zotero kräver en vanlig webbläsare, CLS hör till sajtens `style.css` och gruppfiltret har kvar sitt villkor. Sidan genomgången i stället, ett fynd rättat: de 126 kopieringsknapparna hade tre namn, nu säger varje namn källan ("Kopiera APA-referensen för Yuan m.fl. (2026)"), se `BACKLOG.md`. Rättelserna till Behfar och Itzchakov delvis utredda: DOI:erna i punkten är notiserna, texten går inte att nå från skript.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla `index.html` (3 unika knappnamn mot 126).
+
+## Session 2026-12-12, instruktionsstädning (main, klar)
+
+Bara `AGENTS.md`: WCAG-kontrollen av bildspelet körs en gång på det färdiga bildspelet i stället för efter varje ändring, och regeln om att en kontroll ger en dom är borttagen (den står i `C:\dev\CLAUDE.md`).

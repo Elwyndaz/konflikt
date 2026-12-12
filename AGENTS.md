@@ -47,7 +47,7 @@ Före ett nytt föredrag: `uv run python refresh.py`, sedan de tre ovan. Det fr�
 - **Jämför innebörd, inte bytes.** En pptx är en zip med XML som serialiseras om vid varje sparning, så en byte-jämförelse larmar på allt. Jämför form, position, text och dold-flagga per bild.
 - **Talarmanus:** pptxgenjs lägger hela manuset i ett stycke med råa radmatningar. Dela upp det i riktiga stycken. Länk sätts med `run.hyperlink.address`. PowerPoints `NotesPage.Hyperlinks` ger 0 ändå: räkna `Run.ActionSettings(1).Hyperlink.Address` per textkörning över COM.
 - **Rendera med PowerPoint över COM** (`Presentations.Open(path, $true, $false, $false)`, `Slide.Export(png, "PNG", 1600, 900)`). Det är exakt den bild användaren själv ser. Rendera till en ny tom mapp.
-- **Kontrast:** kör en WCAG-kontroll över alla textkörningar efter varje ändring, inte bara de bilder som rördes.
+- **Kontrast:** kör en WCAG-kontroll över alla textkörningar en gång när bildspelet är färdigt, inte bara på de bilder som rördes.
 
 ## Sidan
 
@@ -68,5 +68,4 @@ Före ett nytt föredrag: `uv run python refresh.py`, sedan de tre ovan. Det fr�
 
 - **Fråga tidigt var resultatet ska läsas.** Samma lista levererades fyra gånger (punktlista, med länkar, flera tabeller, en tabell) innan det stod klart att den skulle vara sorterbar i en webbläsare. En referenstabell med fler än fem kolumner hör hemma på en sida, inte i en chatt.
 - **Tvetydig instruktion, liten och ångerbar ändring:** gör den rimligaste tolkningen, säkerhetskopiera först, säg vilken tolkning som valdes och hur man backar.
-- **En kontroll ger en dom, inte en logg:** en rad PASS eller FAIL, vid fel bara det som skilde. En kontroll som skriver ut 80 rader är själv trasig.
 - **Hittar du något som motsäger materialet, rätta inte tyst.** Säg vad källan säger, vad materialet säger, och föreslå en formulering.
