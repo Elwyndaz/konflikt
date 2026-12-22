@@ -43,6 +43,16 @@ body.addEventListener('focusin', (e) => {
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 
+// Första besöket: typsnitten byts in efter rullningen till en länkad källa (#jordan-2014), raderna ovanför
+// krymper och raden glider in under tabellhuvudet (upp till 39 px i Chromium och WebKit). Rätta när typsnitten är på plats.
+const fram = () => requestAnimationFrame(() => {
+  const tr = document.querySelector('tbody tr:target');
+  const under = tr ? head.getBoundingClientRect().bottom - tr.getBoundingClientRect().top : 0;
+  if (under > 0) ram.scrollTop -= under;
+});
+document.fonts.addEventListener('loadingdone', fram);
+document.fonts.ready.then(fram);
+
 const FEL = 'Kunde inte kopiera. Markera texten och kopiera för hand.';
 
 /**

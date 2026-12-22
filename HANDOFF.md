@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-12
+reviewedAt: 2026-12-22
 ---
 
 # HANDOFF
@@ -138,3 +138,7 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 ## Session 2026-12-12, instruktionsstädning (main, klar)
 
 Bara `AGENTS.md`: WCAG-kontrollen av bildspelet körs en gång på det färdiga bildspelet i stället för efter varje ändring, och regeln om att en kontroll ger en dom är borttagen (den står i `C:\dev\CLAUDE.md`).
+
+## 2026-12-22: gammal gren sammanslagen
+
+Grenen `natt6/2026-12-08` är sammanslagen: en länk till en enskild källa landar direkt under tabellhuvudet, även vid första besöket. `build.py` och `check_page.js` PASS.
