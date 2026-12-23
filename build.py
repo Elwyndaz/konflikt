@@ -62,6 +62,7 @@ out, ids = [], set()
 for nr, r in enumerate(rows, 1):
     year = str(r["ar"]) if r["ar"] else "u.å."
     assert r["grupp"] in GROUPS, f"rad {nr}: okänd grupp"
+    assert isinstance(r.get("n", 0), int), f"rad {nr}: n ska vara ett heltal"  # skrivs rakt in i data-sort
     assert r["url"].startswith("https://"), f"rad {nr}: länk utan https"
     assert f"({year})" in r["apa"], f"rad {nr}: året {year} saknas i APA-posten"
     assert chr(0x2014) not in json.dumps(r, ensure_ascii=False), f"rad {nr}: tankstreck"
