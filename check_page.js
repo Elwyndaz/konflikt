@@ -79,6 +79,9 @@ const FILES = {
   expect('knappnamnet säger källan', await row.locator('td.apa button.kopiera').getAttribute('aria-label'), 'Kopiera APA-referensen för Yuan m.fl. (2026)');
   await copy('Kopiera hänvisningen inom parentes');
   expect('kopierad parentes', await page.evaluate(() => navigator.clipboard.readText()), '(Yuan m.fl., 2026)');
+  await copy('Kopiera hänvisningen i löptext');
+  expect('kopierad löptext', await page.evaluate(() => navigator.clipboard.readText()), 'Yuan m.fl. (2026)');
+  expect('löptext skriver och, parentes &', await page.locator('#oneill-mclarnon-2018 td.kort .ref').allInnerTexts().then((t) => t.join(' | ')), "O'Neill och McLarnon (2018) | (O'Neill & McLarnon, 2018)");
   await copy('Kopiera APA-referensen');
   const html = await page.evaluate(async () => {
     const [item] = await navigator.clipboard.read();
@@ -279,6 +282,14 @@ const FILES = {
   await utan.locator('button.kopiera').first().click();
   await utan.waitForFunction(() => document.getElementById('status')?.textContent !== '', null, { timeout: 2000 }).catch(() => {});
   expect('kvitto utan urklipp', await utan.locator('#status').textContent(), 'Kunde inte kopiera. Markera texten och kopiera för hand.');
+  // Och det ska synas, inte bara läsas upp: hela rutan inom fönstret, överst, även i mobil.
+  for (const width of [320, 1280]) {
+    await utan.setViewportSize({ width, height: 700 });
+    expect(`felet syns vid ${width}px`, await utan.evaluate(() => {
+      const s = document.getElementById('status'), q = s?.getBoundingClientRect();
+      return !!s && !!q && q.width > 200 && q.left >= 0 && q.right <= innerWidth && q.bottom <= innerHeight && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === s;
+    }), true);
+  }
 
   // Med sajtens typsnitt, 700 ms sena som på ett första besök: inga anrop till andra domäner (integritetspolicyn), och
   // kolumnerna får knappt flytta sig när typsnitten byts in (0,039 utan reservtypsnitten, 0,012 med).

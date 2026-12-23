@@ -57,6 +57,7 @@ document.fonts.addEventListener('loadingdone', fram);
 document.fonts.ready.then(fram);
 
 const FEL = 'Kunde inte kopiera. Markera texten och kopiera för hand.';
+let felTid = 0;
 
 /**
  * Skriver till urklipp och kvitterar i statusraden. Ger false när urklippet inte gick att nå.
@@ -76,6 +77,10 @@ async function kopiera(text, html, klart) {
     // Urklipp kan saknas helt (osäker kontext) eller nekas av webbläsaren: säg det i stället för att tiga.
     try { await navigator.clipboard.writeText(text); } catch { ok = false; }
   }
+  // Felet syns för alla i 8 s: knappen såg annars likadan ut som före klicket och bara skärmläsare fick veta.
+  clearTimeout(felTid);
+  kvitto.classList.toggle('fel', !ok);
+  if (!ok) felTid = setTimeout(() => kvitto.classList.remove('fel'), 8000);
   // Töm först: samma text två gånger i rad läses annars inte upp igen.
   kvitto.textContent = '';
   setTimeout(() => { kvitto.textContent = ok ? klart : FEL; }, 50);
