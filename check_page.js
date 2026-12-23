@@ -215,6 +215,25 @@ const FILES = {
       return `${td.textContent} ${td.contains(hit) ? 'syns' : 'dold'} ${getComputedStyle(/** @type {HTMLTableRowElement} */ (tr).cells[0]).boxShadow !== 'none' ? 'märkt' : 'omärkt'} ${gap >= 0 && gap <= 24 ? 'nära' : `${Math.round(gap)} px under tabellhuvudet`}`;
     }), 'Jordan, Organisationsdiagnos syns märkt nära');
   }
+  // Första besöket med långsamma typsnitt: raden gled 39 px in under tabellhuvudet när de byttes in. Den som redan har rullat
+  // vidare när typsnitten kommer ska inte ryckas tillbaka till den länkade raden.
+  for (const rullat of [false, true]) {
+    const sen = await browser.newPage({ viewport: { width: 1440, height: 844 } });
+    await sen.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      const font = /^\/fonts\/[\w-]+\.(css|woff2)$/.exec(url.pathname);
+      if (font?.[1] === 'woff2') await new Promise((r) => setTimeout(r, 1200));
+      const hit = font ? [path.join(path.dirname(FILES['/style.css'][0]), url.pathname), font[1] === 'css' ? 'text/css' : 'font/woff2'] : FILES[url.pathname];
+      return hit ? route.fulfill({ body: fs.readFileSync(hit[0]), contentType: hit[1] }) : route.abort();
+    });
+    await sen.goto('http://localhost/konflikt/#jordan-2014', { waitUntil: 'commit' });
+    await sen.locator('tr:target').waitFor();
+    if (rullat) { await sen.waitForTimeout(500); await sen.mouse.move(700, 500); await sen.mouse.wheel(0, 2500); }
+    await sen.waitForTimeout(2500);
+    const gap = await sen.evaluate(() => Math.round((document.querySelector('tr:target')?.getBoundingClientRect().top ?? 0) - (document.querySelector('.kallor thead th')?.getBoundingClientRect().bottom ?? 0)));
+    if (rullat ? gap > -1000 : gap < 0 || gap > 24) errors.push(`#jordan-2014 med sena typsnitt${rullat ? ', besökaren har rullat vidare' : ''}: raden ${gap} px från tabellhuvudet`);
+    await sen.close();
+  }
   expect('unika rad-id', await page.evaluate(() => new Set([...document.querySelectorAll('tbody tr')].map((r) => r.id)).size), await page.locator('tbody tr').count());
 
   // Fri fulltext: en länk under titeln för just de poster som har "oa" i sources.json, och den pekar dit.

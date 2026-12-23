@@ -45,10 +45,13 @@ body.addEventListener('focusin', (e) => {
 
 // Första besöket: typsnitten byts in efter rullningen till en länkad källa (#jordan-2014), raderna ovanför
 // krymper och raden glider in under tabellhuvudet (upp till 39 px i Chromium och WebKit). Rätta när typsnitten är på plats.
+// Mät cellen, inte thead: bara th är klistrad. Har besökaren hunnit rulla själv, eller laddat om (Firefox minns ramens läge), får läget vara.
+let egen = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0])?.type !== 'navigate';
+for (const typ of ['wheel', 'pointerdown', 'keydown']) addEventListener(typ, () => { egen = true; }, { once: true, passive: true });
 const fram = () => requestAnimationFrame(() => {
   const tr = document.querySelector('tbody tr:target');
-  const under = tr ? head.getBoundingClientRect().bottom - tr.getBoundingClientRect().top : 0;
-  if (under > 0) ram.scrollTop -= under;
+  const under = tr ? head.rows[0].cells[0].getBoundingClientRect().bottom - tr.getBoundingClientRect().top : 0;
+  if (under > 0 && !egen) ram.scrollTop -= under;
 });
 document.fonts.addEventListener('loadingdone', fram);
 document.fonts.ready.then(fram);
