@@ -148,3 +148,9 @@ Grenen `natt6/2026-12-08` är sammanslagen: en länk till en enskild källa land
 Fem fel rättade på sidan, detaljer i `BACKLOG.md` under Sidan: kolumnhoppet när typsnitten byts in, typsnitt från Google i strid med integritetspolicyn, namn brutna mitt i ordet, utskriften, och `app.js`-hashen som berodde på radslut. Roboto Condensed-punkten avbockad som inaktuell. `check_page.js` läser nu även `fonts/` bredvid den `style.css` som `STYLE_CSS` pekar på.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Pushat till `main` (8397dfb), live: `index.html` lika med `main`, 0 anrop till Google, inga konsolfel, ingen sidrullning vid 393, 1280 och 1440 px. Inte prövat: riktig Safari, riktig skrivare. Övriga öppna punkter kräver Patrik, PowerPoint eller en vanlig webbläsare.
+
+## Kvotbatch 2026-12-23, omgång 2, grenen `kvot2/2026-12-23` (klar)
+
+De sex godkända förslagen var redan byggda. Mätt: Markup, Lighthouse, TLS, internet.nl, Git history, WCAG och UX, se `## Audits` i `CONTEXT.md`. Två fel rättade: engelska titlar saknade språkmärkning, och "Fri fulltext" hade 19 px tryckyta, se `BACKLOG.md`.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Ingen sidrullning vid 393 px i Chromium, WebKit och Firefox eller vid 1280 px i Chromium. Kvar för Patrik: Zotero-provet, e-postadressen i historiken, Cloudflare-inställningarna och inloggningen till Search Console.

@@ -34,7 +34,7 @@ Bildspelet låg tidigare bara i arbetsmappen. Patrik beslöt 2026-09-21 att publ
 
 ## Datamodell (`sources.json`)
 
-`grupp` (A läs hela, B abstract plus ett ställe, C bara abstract, D hoppa över), `kort` (visningsnamn), `cite` (författardelen i en hänvisning, med `&`), `ar` (heltal eller `null` för u.å.), `cit` (Crossref-citeringar eller `null`), `pop`, `studier` (visad text eller `null`), `n` (tal att sortera antal studier på, valfritt), `apa` (referensen utan länk, `*kursiv*`), `url`, `oa` (länk till fri fulltext enligt OpenAlex, valfritt, skrivs av `refresh.py`).
+`grupp` (A läs hela, B abstract plus ett ställe, C bara abstract, D hoppa över), `kort` (visningsnamn), `cite` (författardelen i en hänvisning, med `&`), `ar` (heltal eller `null` för u.å.), `cit` (Crossref-citeringar eller `null`), `pop`, `studier` (visad text eller `null`), `n` (tal att sortera antal studier på, valfritt), `apa` (referensen utan länk, `*kursiv*`), `url`, `oa` (länk till fri fulltext enligt OpenAlex, valfritt, skrivs av `refresh.py`), `sprak` (`sv` för svenska texter, utelämnat för engelska: då märks titeln med `lang="en"`).
 
 Bara länkar till fri fulltext sparas, aldrig filerna: beslutet om upphovsrätt nedan står kvar. En post ska stå på en egen rad i filen, i den form `json.dumps` ger: `refresh.py` byter hela raden och vägrar annars.
 
@@ -89,16 +89,20 @@ graph LR
 ## Audits
 - Headers (automated): 2026-10-27, pass, 6 of 6 on orgutveckling.se/konflikt, Observatory B+ on orgutveckling.se
 - npm audit (automated): 2026-10-06, n/a, No package.json in repository; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/konflikt.json
-- Secrets (automated): 2026-10-06, pass, 2 targets; 0 failed, 0 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/konflikt.json
+- Secrets (automated): 2026-12-23, pass, gitleaks 0 findings in all 75 commits on all branches and in the working tree
 - Actions (automated): 2026-10-06, n/a, no GitHub Actions workflows; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/konflikt.json
-- Markup (automated): 2026-10-06, blocked, 1 targets; 0 failed, 1 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a2/konflikt.json
-- WCAG 2.2 AA (automated): 2026-11-25, needs-review, axe-core 0 violations on orgutveckling.se/konflikt/ and its 404 at 390 and 1440 px; keyboard tab order checked by check_page.js (2026-11-24), no screen-reader pass
+- Markup (automated): 2026-12-23, pass, html-validate 0 findings and 0 broken links on orgutveckling.se/konflikt/ (aifabriken audit-suite); 51 external links not checked
+- WCAG 2.2 AA (automated): 2026-12-23, needs-review, axe-core 4.14.0 0 violations and 0 incomplete at 390 px; by script: English titles marked lang=en (3.1.2), skip link, keyboard focus never hidden (check_page.js), 320 px and text spacing (1.4.12) without clipping; no screen-reader pass
 - OG image: 2026-10-27, pass, 1200x630 PNG, https://orgutveckling.se/konflikt/og.png, screenshot of the top of the page, checked live and by eye
 - Database: 2026-10-25, none, static site
 - OWASP Top 10: 2026-10-30, pass, code review (Mistral Large; Claude read only the verdict line, lows unread), no live probe; 0 high, 0 medium reported
 - ZAP baseline: 2026-10-27, n/a, static site on GitHub Pages with no server, cookies or forms; headers, TLS and markup are covered by their own columns, so a passive ZAP scan would repeat them
 - Dependabot: 2026-10-29, pass, 0 open alerts
-- UX (automated): 2026-10-30, warn, 5 of 6 script checks pass on orgutveckling.se/konflikt (no --interact): warn Fitts targets; screenshot review not done
+- UX (automated): 2026-12-23, warn, 5 of 6 script checks pass on the local build (no --interact); what is left of Fitts targets: the site wordmark 24 px (style.css in elwyndaz.github.io), and the copy buttons, which measure 36 px but have a 44 px hit area through ::before (tested in check_page.js); no findings in the table view at 393 and 1280 px, full law-by-law review not done
 - Performance: 2026-11-25, pass, live at 390 px (4x CPU, Slow 4G) LCP 2068 ms, CLS 0.001, 265 kB; 1440 px LCP 388 ms, CLS 0.034; no images. 2026-12-23: CLS 0.008 live at 1440 px after fallback fonts, fonts now served from orgutveckling.se (cached 4 hours), LCP not remeasured
 - Metadata: 2026-11-25, pass, title, description, canonical, lang sv, og:image 1200x630, favicon; no manifest (not a PWA)
 - Mutation: 2026-11-04, n/a, no pure logic to mutate: app.js is 48 lines of DOM handlers (sort and copy, already driven by check_page.js in a browser), build.py is a one-shot generator whose asserts check the data, and its two helpers (italics, nbsp) are a few lines each; no unit tests exist, so a Stryker run would only measure check_page.js against UI code
+- Lighthouse: 2026-12-23, pass, live, median of 3: mobile performance 98, desktop 100, a11y 100, best practices 100 (mobile LCP 1.8 s, CLS 0); SEO 66 only because of the deliberate noindex
+- TLS: 2026-12-23, pass, SSL Labs A+ on all four addresses of orgutveckling.se, TLS 1.2 and 1.3, HSTS 180 days
+- internet.nl: 2026-12-23, warn, 75 % on orgutveckling.se: DNSSEC missing, HSTS and cipher/hash choices fail, CAA and CSP recommended; all of it is Cloudflare zone settings, see BACKLOG.md
+- Git history: 2026-12-23, warn, public repo, all 75 commits on all branches searched: 0 secrets, no phone or personal ID numbers, but 12 commits carry a private e-mail address as author, see BACKLOG.md
