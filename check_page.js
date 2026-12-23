@@ -40,7 +40,8 @@ const FILES = {
   expect('antal rader', await page.locator('tbody tr').count(), JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.json'), 'utf8')).length);
   expect('startordning', await first(), 'Jordan, Konfliktkunskapens ABC');
   // Cloudflare cachar app.js i 4 timmar: adressen ska bära hashen av den aktuella filen, annars får besökare den gamla.
-  expect('app.js-version', await page.locator('script[src^="app.js"]').getAttribute('src'), 'app.js?v=' + require('crypto').createHash('sha256').update(fs.readFileSync(FILES['/konflikt/app.js'][0])).digest('hex').slice(0, 8));
+  // Räknat på LF, som Pages serverar: en Windows-worktree har CRLF och gav en annan hash för samma fil.
+  expect('app.js-version', await page.locator('script[src^="app.js"]').getAttribute('src'), 'app.js?v=' + require('crypto').createHash('sha256').update(fs.readFileSync(FILES['/konflikt/app.js'][0], 'utf8').replaceAll('\r\n', '\n')).digest('hex').slice(0, 8));
   // Förhandsbilden vid delning stod med ett fast antal texter och följde inte med när en källa lades till.
   expect('description = og:description', await page.evaluate(() => document.querySelector('meta[name=description]')?.getAttribute('content') ?? null), await page.locator('meta[property="og:description"]').getAttribute('content'));
   expect('antal i og:description', (await page.locator('meta[property="og:description"]').getAttribute('content') || '').split(' ')[0], String(await page.locator('tbody tr').count()));
@@ -240,6 +241,31 @@ const FILES = {
   await utan.locator('button.kopiera').first().click();
   await utan.waitForFunction(() => document.getElementById('status')?.textContent !== '', null, { timeout: 2000 }).catch(() => {});
   expect('kvitto utan urklipp', await utan.locator('#status').textContent(), 'Kunde inte kopiera. Markera texten och kopiera för hand.');
+
+  // Med sajtens typsnitt, 700 ms sena som på ett första besök: inga anrop till andra domäner (integritetspolicyn), och
+  // kolumnerna får knappt flytta sig när typsnitten byts in (0,039 utan reservtypsnitten, 0,012 med).
+  const sajt = path.dirname(FILES['/style.css'][0]);
+  const typ = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const frammande = new Set();
+  await typ.addInitScript(() => {
+    const w = /** @type {any} */ (window);
+    w.cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) w.cls += /** @type {any} */ (e).value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await typ.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== 'localhost') { frammande.add(url.hostname); return route.abort(); }
+    const font = /^\/fonts\/[\w-]+\.(css|woff2)$/.exec(url.pathname);
+    if (font?.[1] === 'woff2') await new Promise((r) => setTimeout(r, 700));
+    const hit = font ? [path.join(sajt, url.pathname), font[1] === 'css' ? 'text/css' : 'font/woff2'] : FILES[url.pathname];
+    return hit ? route.fulfill({ body: fs.readFileSync(hit[0]), contentType: hit[1] }) : route.abort();
+  });
+  await typ.goto('http://localhost/konflikt/');
+  await typ.waitForTimeout(1500);
+  expect('anrop till andra domäner', [...frammande].join(', '), '');
+  expect('typsnitten laddade', await typ.evaluate(() => ['IBM Plex Sans', 'Newsreader', 'IBM Plex Mono'].filter((n) => ![...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded')).join(', ')), '');
+  const cls = await typ.evaluate(() => /** @type {any} */ (window).cls);
+  if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
   console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: sortering, kopiering och mobilbredd');

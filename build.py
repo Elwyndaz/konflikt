@@ -107,7 +107,7 @@ legend = "".join(f'<li><span class="grupp grupp-{k.lower()}">{k}</span> {v}</li>
 page = (ROOT / "template.html").read_text(encoding="utf-8")
 for key, val in {"{{ths}}": ths, "{{rows}}": "\n".join(out), "{{legend}}": legend, "{{n}}": str(len(rows)), "{{checked}}": f'<span class="datum">{CHECKED}</span>',
                  # Cloudflare framför Pages cachar app.js i 4 timmar: innehållshash i adressen, så en ändring når fram direkt.
-                 "{{appv}}": hashlib.sha256((ROOT / "app.js").read_bytes()).hexdigest()[:8]}.items():
+                 "{{appv}}": hashlib.sha256((ROOT / "app.js").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]}.items():
     assert key in page, f"mallen saknar {key}"
     page = page.replace(key, val)
 assert "{{" not in page, "oersatt platshållare i mallen"

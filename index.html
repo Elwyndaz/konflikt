@@ -20,12 +20,17 @@
 <meta property="og:image:alt" content="Källor och läsordning: arbetsmaterial om konflikthantering">
 <meta property="og:locale" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- Sajtens egna typsnittsfiler, inte Google Fonts: integritetspolicyn lovar att ingen typsnittstjänst får besökarens IP-adress. -->
+<link rel="stylesheet" href="/fonts/fonts.css">
 <!-- Sajtens designsystem, samma fil som resten av orgutveckling.se. Bara tabellen stilas här. -->
 <link rel="stylesheet" href="/style.css">
 <style>
+/* Reservtypsnitt med samma bredd och radhöjd som sajtens, så att tabellens kolumner inte hoppar när typsnitten byts in.
+   size-adjust är uppmätt på tabellens egen text, ascent och descent är typsnittens egna delade med size-adjust. Courier New är redan lika bred som Plex Mono. */
+@font-face{font-family:'Plex reserv';src:local('Arial');size-adjust:102%;ascent-override:100.5%;descent-override:27%;line-gap-override:0%}
+@font-face{font-family:'Plex reserv';font-style:italic;src:local('Arial Italic');size-adjust:99.2%;ascent-override:103.3%;descent-override:27.7%;line-gap-override:0%}
+@font-face{font-family:'Newsreader reserv';src:local('Georgia');size-adjust:94%;ascent-override:78.2%;descent-override:28.2%;line-gap-override:0%}
+:root{--serif:'Newsreader','Newsreader reserv',Georgia,serif;--sans:'IBM Plex Sans','Plex reserv',system-ui,sans-serif;--mono:'IBM Plex Mono','Courier New',monospace}
 .page-head h1{max-width:none}
 .page-head .ingress{max-width:72ch}
 .forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;font-size:14px;color:var(--brod)}
