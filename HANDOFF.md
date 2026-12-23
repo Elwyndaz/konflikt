@@ -160,3 +160,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 Hela repot läst, även bildspelets text och anteckningar. Tre fel rättade, detaljer i `BACKLOG.md` under Sidan: länk till en källa landade under tabellhuvudet vid första besöket, kolumnrubriker doldes vid tabbning, och `n` skrevs oescapat. Bildspelets referenser är ordagrant lika med tabellens, utom Glasl (1982) som bara står i tabellen och fyra poddavsnitt som bara står i bildspelet. Ny fråga till Patrik: ändringsloggen i pptx-filen.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla koden. Den fristående granskningen av diffen gjordes inte, sessionen kunde inte starta en egen agent. `refresh.py` är läst men inte körd.
+
+## Kvotbatch 2026-12-23, omgång 5 (round 5 review), grenen `kvot5/2026-12-23` (klar)
+
+Fristående granskning av alla kodändringar från 2026-12-22 och 2026-12-23. Inget fel hittat, ingen kod ändrad, inget återställt. Bevisen står i `BACKLOG.md` under Sidan. Detta är den granskning som saknades i omgång 3.
+
+Granskat: `app.js`, `build.py`, `template.html`, `404.html`, `check_page.js`, `sources.json`. Inte granskat: bildspelet (oförändrat i dag), riktig Safari, riktig skrivare, inklistring i Word. `build.py`, `tsc --strict` och `check_page.js` PASS mot sajtens nuvarande `style.css`. Live är `index.html`, `app.js` och `404.html` lika med `main`, utan konsolfel i Chromium, Firefox och WebKit vid 393 och 1280 px.
