@@ -264,6 +264,20 @@ const FILES = {
   await typ.waitForTimeout(1500);
   expect('anrop till andra domäner', [...frammande].join(', '), '');
   expect('typsnitten laddade', await typ.evaluate(() => ['IBM Plex Sans', 'Newsreader', 'IBM Plex Mono'].filter((n) => ![...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded')).join(', ')), '');
+  // Namnen ska stå hela: sajtens overflow-wrap:anywhere bröt "Konfliktkunskapens" och "Arbetsmiljöverket" mitt i ordet.
+  const brutna = await typ.evaluate(() => [...document.querySelectorAll('.kallor td.text,.kallor td.kort')].flatMap((td) => {
+    const ut = [], tw = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+    for (let n = /** @type {Text | null} */ (tw.nextNode()); n; n = /** @type {Text | null} */ (tw.nextNode())) {
+      for (const m of n.data.matchAll(/\p{L}+/gu)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) ut.push(m[0]);
+      }
+    }
+    return ut;
+  }).join(', '));
+  expect('ord brutna mitt i namnkolumnerna', brutna, '');
   const cls = await typ.evaluate(() => /** @type {any} */ (window).cls);
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 

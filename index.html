@@ -52,6 +52,8 @@
 /* width:100 %, inte max-content: textkolumnerna krymper till sin min-width innan ramen börjar rulla, och växer när det finns plats. */
 .kallor{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
 .kallor th,.kallor td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--linje);border-right:1px solid var(--linje);white-space:nowrap}
+/* Sajtens body har overflow-wrap:anywhere, som bröt namn mitt i ordet utan bindestreck ("Konfliktkuns|kapens"). Bara webbadresserna i APA-kolumnen får brytas så. */
+.kallor{overflow-wrap:normal}
 .kallor th{position:sticky;top:0;z-index:2;background:var(--papper-mork);font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--brod);padding:0}
 .kallor th button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:12px 14px;cursor:pointer}
 /* "/ ''" ger pilen tom alt-text: skärmläsare får riktningen av aria-sort, inte av tecknet. */
@@ -107,6 +109,8 @@
 @media print{
   .tabellram{max-height:none;overflow:visible;border:0}
   .kallor{font-size:8.5px}
+  /* Papperet är för smalt för att alla ord ska få stå hela: namnkolumnerna får det, de långa texterna bryts. */
+  .kallor .titel,.kallor .bred,.kallor .halvbred,.kallor .apa{overflow-wrap:anywhere}
   .kallor th,.kallor td{position:static;padding:3px 4px;hyphens:auto}
   .kallor td.text,.kallor .titel,.kallor .bred,.kallor .halvbred,.kallor .apa,.kallor .kort{min-width:0}
   .kallor td.text{font-size:9px}
