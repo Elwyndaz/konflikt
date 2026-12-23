@@ -53,6 +53,7 @@ Före ett nytt föredrag: `uv run python refresh.py`, sedan de tre ovan. Det fr�
 
 - **Projektrepo på samma domän ärver sajtens `/style.css`.** Ingen kopia av designsystemet behövs. I testet besvaras `/style.css` från syskonrepot.
 - **`tsc --checkJs --strict` på ren JS hittade ett riktigt fel:** `const status` på toppnivå krockar med `window.status`. Döp inte toppnivåvariabler efter globala namn (`status`, `name`, `top`, `event`).
+- **Utskrift prövas från nedrullat läge och i en riktig PDF.** Klistrade element trycks där de står, och Chromium upprepar ett tabellhuvud tomt om knappen i `th` har en egen ruta (`display:contents` löser det). Rendera sidan 2, inte bara sidan 1.
 - **Urklipp kräver säker kontext.** I testet: `http://localhost/...`, inte ett påhittat värdnamn, annars är `navigator.clipboard` odefinierat. Skrivningen är asynkron: vänta på kvittoklassen innan urklippet läses.
 - **`ClipboardItem` med både `text/plain` och `text/html`** gör att kursiven följer med till Word.
 - **Cloudflare cachar `app.js` i 4 timmar, HTML:en inte.** `build.py` sätter `?v=<hash>` på skriptet; verifiera live med `curl -sI .../app.js` (`cf-cache-status`), inte med en egen frågesträng, som går förbi cachen.

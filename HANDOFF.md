@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-22
+reviewedAt: 2026-12-23
 ---
 
 # HANDOFF
@@ -142,3 +142,9 @@ Bara `AGENTS.md`: WCAG-kontrollen av bildspelet körs en gång på det färdiga 
 ## 2026-12-22: gammal gren sammanslagen
 
 Grenen `natt6/2026-12-08` är sammanslagen: en länk till en enskild källa landar direkt under tabellhuvudet, även vid första besöket. `build.py` och `check_page.js` PASS.
+
+## Kvotbatch 2026-12-23, grenen `kvot/2026-12-23` (klar)
+
+Fem fel rättade på sidan, detaljer i `BACKLOG.md` under Sidan: kolumnhoppet när typsnitten byts in, typsnitt från Google i strid med integritetspolicyn, namn brutna mitt i ordet, utskriften, och `app.js`-hashen som berodde på radslut. Roboto Condensed-punkten avbockad som inaktuell. `check_page.js` läser nu även `fonts/` bredvid den `style.css` som `STYLE_CSS` pekar på.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Pushat till `main` (8397dfb), live: `index.html` lika med `main`, 0 anrop till Google, inga konsolfel, ingen sidrullning vid 393, 1280 och 1440 px. Inte prövat: riktig Safari, riktig skrivare. Övriga öppna punkter kräver Patrik, PowerPoint eller en vanlig webbläsare.

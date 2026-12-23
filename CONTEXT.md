@@ -42,7 +42,7 @@ Löptext och parentes räknas fram i `build.py` ur `cite` och `ar`: `&` blir `oc
 
 ## Design
 
-Sidan länkar `/style.css` från orgutveckling.se (repot `elwyndaz.github.io`) och ärver färger, typsnitt, sidhuvud och `.page-head`. Bara tabellen stilas lokalt, i `template.html`. Ändras sajtens tokens följer sidan med av sig själv. Sorteringsmönstret (`aria-sort` på `th`, knapp i rubriken) kommer från `CellarTable` i repot `flaskor`.
+Sidan länkar `/style.css` från orgutveckling.se (repot `elwyndaz.github.io`) och ärver färger, typsnitt, sidhuvud och `.page-head`. Typsnitten kommer från sajtens `/fonts/fonts.css`, aldrig från Google Fonts: integritetspolicyn lovar det. Bara tabellen och reservtypsnitten (`size-adjust`, mot kolumnhopp) stilas lokalt, i `template.html`. Ändras sajtens tokens följer sidan med av sig själv. Sorteringsmönstret (`aria-sort` på `th`, knapp i rubriken) kommer från `CellarTable` i repot `flaskor`.
 
 ## Hosting och synlighet
 
@@ -99,6 +99,6 @@ graph LR
 - ZAP baseline: 2026-10-27, n/a, static site on GitHub Pages with no server, cookies or forms; headers, TLS and markup are covered by their own columns, so a passive ZAP scan would repeat them
 - Dependabot: 2026-10-29, pass, 0 open alerts
 - UX (automated): 2026-10-30, warn, 5 of 6 script checks pass on orgutveckling.se/konflikt (no --interact): warn Fitts targets; screenshot review not done
-- Performance: 2026-11-25, pass, live at 390 px (4x CPU, Slow 4G) LCP 2068 ms, CLS 0.001, 265 kB; 1440 px LCP 388 ms, CLS 0.034; no images, fonts cached one year
+- Performance: 2026-11-25, pass, live at 390 px (4x CPU, Slow 4G) LCP 2068 ms, CLS 0.001, 265 kB; 1440 px LCP 388 ms, CLS 0.034; no images. 2026-12-23: CLS 0.008 live at 1440 px after fallback fonts, fonts now served from orgutveckling.se (cached 4 hours), LCP not remeasured
 - Metadata: 2026-11-25, pass, title, description, canonical, lang sv, og:image 1200x630, favicon; no manifest (not a PWA)
 - Mutation: 2026-11-04, n/a, no pure logic to mutate: app.js is 48 lines of DOM handlers (sort and copy, already driven by check_page.js in a browser), build.py is a one-shot generator whose asserts check the data, and its two helpers (italics, nbsp) are a few lines each; no unit tests exist, so a Stryker run would only measure check_page.js against UI code
