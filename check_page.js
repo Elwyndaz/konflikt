@@ -221,6 +221,11 @@ const FILES = {
   const medOa = JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.json'), 'utf8')).filter((/** @type {{oa?: string}} */ r) => r.oa);
   expect('Fri fulltext, länkar i ordning', await page.evaluate(() => [...document.querySelectorAll('tbody tr')].sort((a, b) => Number(a.cells[0].textContent) - Number(b.cells[0].textContent))
     .flatMap((r) => [...r.querySelectorAll('td.titel a.fri')].map((a) => `${a.textContent} ${a.getAttribute('href')}`)).join('\n')), medOa.map((/** @type {{oa: string}} */ r) => 'Fri fulltext ' + r.oa).join('\n'));
+  expect('Fri fulltext, lägsta tryckyta 44 px', await page.evaluate(() => Math.min(...[...document.querySelectorAll('td.titel a.fri')].map((a) => a.getBoundingClientRect().height)) >= 44), true);
+  // Engelska titlar märkta med språk, i båda kolumnerna: annars läses de upp med svenskt uttal.
+  const engelska = JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.json'), 'utf8')).filter((/** @type {{sprak?: string}} */ r) => !r.sprak).length;
+  expect('titlar med lang=en (Titel, APA)', await page.evaluate(() => ['td.titel a[lang=en]', 'td.apa .ref span[lang=en]'].map((s) => document.querySelectorAll(s).length).join()), `${engelska},${engelska}`);
+  expect('svensk titel utan lang', await page.locator('#jordan-2014 [lang]').count(), 0);
   if (!medOa.length) errors.push('ingen post har oa i sources.json: kör refresh.py');
 
   // COinS för Zotero: en span per rad, och Yuan-raden bär titel, tre författare, tidskrift och DOI.

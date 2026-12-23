@@ -74,6 +74,13 @@ for nr, r in enumerate(rows, 1):
     rest = r["apa"].split(f"({year}). ", 1)[1]
     titel = r.get("titel") or (rest.split("*")[1] if rest.startswith("*") else rest.split(" *")[0]).rstrip(".")
     assert 10 < len(titel) < 200 and "(Red.)" not in titel, f"rad {nr}: orimlig titel {titel[:60]!r}, sätt 'titel' i sources.json"
+    # Sidan är på svenska: utan lang="en" läser skärmläsaren upp de engelska titlarna med svenskt uttal (WCAG 3.1.2).
+    assert r.get("sprak", "sv") == "sv", f"rad {nr}: sprak är sv eller utelämnat (engelska)"
+    assert "sprak" in r or not re.search("[åäöÅÄÖ]", titel), f"rad {nr}: svensk titel, sätt 'sprak': 'sv' i sources.json"
+    lang = "" if "sprak" in r else ' lang="en"'
+    if lang:
+        assert apa.count(escape(titel)) == 1, f"rad {nr}: titeln står inte exakt en gång i APA-posten"
+        apa = apa.replace(escape(titel), f"<span{lang}>{escape(titel)}</span>")
     rid = anchor(r["cite"], r["ar"])
     assert rid not in ids, f"rad {nr}: id {rid} finns redan (samma cite och år), länkar till raden blir tvetydiga"
     ids.add(rid)
@@ -86,7 +93,7 @@ for nr, r in enumerate(rows, 1):
         f'<tr id="{rid}"><td class="num" data-sort="{nr}">{nr}</td>'
         f'<td data-sort="{g}"><span class="grupp grupp-{g.lower()}" title="{GROUPS[g]}">{g}</span></td>'
         f'<td class="text">{escape(r["kort"])}</td>'
-        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener">{escape(titel)}</a>{fri}{coins(r, titel, year)}</td>'
+        f'<td class="titel"><a href="{escape(r["url"])}" rel="noopener"{lang}>{escape(titel)}</a>{fri}{coins(r, titel, year)}</td>'
         f'<td class="num" data-sort="{r["ar"] or ""}">{year}</td>'
         f'<td class="num" data-sort="{cit_sort}">{cit_text}</td>'
         f'<td class="bred">{escape(nbsp(r["pop"]))}</td>'
