@@ -159,6 +159,8 @@ const FILES = {
   await page.setViewportSize({ width: 718, height: 1040 });
   const klipp = await page.evaluate(() => { const r = document.querySelector('.tabellram'); return r ? [r.scrollHeight - r.clientHeight, r.scrollWidth - r.clientWidth] : [-1, -1]; });
   if (klipp[0] || klipp[1]) errors.push(`utskriften klipper tabellen: ${klipp[0]}px rader och ${klipp[1]}px kolumner döljs`);
+  // Sajtens klistrade sidhuvud trycktes ovanpå rad 1 och 2 när besökaren hade rullat ner till tabellen före Ctrl+P.
+  expect('sidhuvudet i utskrift', await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.site-header'))).position), 'static');
   await page.emulateMedia({ media: 'screen' });
   await page.setViewportSize({ width: 375, height: 800 });
   // Datumet i överraden bröts vid bindestrecket i mobil ("2026-" / "09-18").

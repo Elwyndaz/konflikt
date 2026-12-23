@@ -107,7 +107,10 @@
 /* Utskrift: ramen rullar inte på papper, så max-height och overflow klippte till 7 rader och halva APA-kolumnen.
    Hela tabellen, smalare, utan kopieringsknappar och sorteringspilar. */
 @media print{
+  /* Klistrat följer sidhuvudet med till rullningsläget och trycks ovanpå raderna på papperet. */
+  .site-header{position:static}
   .tabellram{max-height:none;overflow:visible;border:0}
+  .kallor thead,.kallor tr{break-inside:avoid}
   .kallor{font-size:8.5px}
   /* Papperet är för smalt för att alla ord ska få stå hela: namnkolumnerna får det, de långa texterna bryts. */
   .kallor .titel,.kallor .bred,.kallor .halvbred,.kallor .apa{overflow-wrap:anywhere}
@@ -115,9 +118,13 @@
   .kallor td.text,.kallor .titel,.kallor .bred,.kallor .halvbred,.kallor .apa,.kallor .kort{min-width:0}
   .kallor td.text{font-size:9px}
   .kallor th{font-size:7px;letter-spacing:0;white-space:normal}
-  .kallor th button{min-height:0;padding:0}
+  /* contents: med en egen ruta för knappen upprepar Chromium tabellhuvudet tomt från sidan 2. */
+  .kallor th button{display:contents}
   .kallor th[data-type] button::after{content:none}
   .kallor td:has(.kopiera){padding-right:4px}
+  .kallor .titel .fri{font-size:inherit}
+  /* Webbläsaren skriver inte ut bakgrunder: den ljusa bokstaven blev blekgrå på vitt. */
+  .grupp{color:var(--black);background:none}
   .kopiera,.allt{display:none}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
