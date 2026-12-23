@@ -166,3 +166,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 Fristående granskning av alla kodändringar från 2026-12-22 och 2026-12-23. Inget fel hittat, ingen kod ändrad, inget återställt. Bevisen står i `BACKLOG.md` under Sidan. Detta är den granskning som saknades i omgång 3.
 
 Granskat: `app.js`, `build.py`, `template.html`, `404.html`, `check_page.js`, `sources.json`. Inte granskat: bildspelet (oförändrat i dag), riktig Safari, riktig skrivare, inklistring i Word. `build.py`, `tsc --strict` och `check_page.js` PASS mot sajtens nuvarande `style.css`. Live är `index.html`, `app.js` och `404.html` lika med `main`, utan konsolfel i Chromium, Firefox och WebKit vid 393 och 1280 px.
+
+## Kvotbatch 2026-12-23, omgång 4, grenen `kvot4/2026-12-23` (klar)
+
+Körd efter omgång 5. Sidan använd som deltagare i tre webbläsarmotorer. Ett fel rättat: misslyckad kopiering syns nu för alla, inte bara skärmläsare. Nytt test: `check_refresh.py`. Detaljer i `BACKLOG.md` under Sidan, med en ny fråga till Patrik om rullningen vid sortering.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Ingen fristående granskning av diffen: sessionen kunde inte starta en egen agent. `refresh.py` är inte kört mot riktiga Crossref, det hade ändrat citeringarna. Inte prövat: riktig iPhone, riktig skärmläsare.

@@ -11,6 +11,8 @@ node check_page.js            # PASS eller FAIL med det som skilde
 STYLE_CSS=C:/dev/elwyndaz.github.io/style.css node check_page.js   # i en worktree under C:\dev\_wt
 ```
 
+Ändras `refresh.py`: `uv run python check_refresh.py` provkör det i en tillfällig kopia med påhittade svar, utan nät.
+
 Ändra data i `sources.json`, aldrig i `index.html`. Bygg, kör alla tre, committa båda filerna.
 
 Före ett nytt föredrag: `uv run python refresh.py`, sedan de tre ovan. Det frågar Crossref och OpenAlex om varje DOI (72 anrop, utan nyckel och utan e-postadress), stannar med FAIL om en källa är indragen, och skriver annars citeringar, `oa`-länkar och `CHECKED`. Läs `git diff` före commit: skriptet ändrar `sources.json` och `build.py`. Raderna under OBS och APA är larm att läsa, inte fel.

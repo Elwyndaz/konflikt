@@ -29,6 +29,7 @@ Bildspelet låg tidigare bara i arbetsmappen. Patrik beslöt 2026-09-21 att publ
 | `app.js` | Sortering och kopiering, ren JS med `// @ts-check`. |
 | `check_page.js` | Prövar den byggda sidan i Chromium: sortering, kopiering, mobilbredd. |
 | `refresh.py` | Körs för hand. Frågar Crossref och OpenAlex om varje DOI: FAIL vid indragen källa, annars nya citeringar, `oa`-länkar och `CHECKED`. Skriver ut var APA-posterna skiljer sig från Crossref. |
+| `check_refresh.py` | Provkör `refresh.py` utan nät i en tillfällig kopia: rätt fält skrivs, och inget skrivs vid indragen källa eller nätfel. |
 | `konfliktkompetens.pptx` | Bildspelet som deltagarna laddar ner. Kopia av arbetsmappens `Konfliktkompetens_f_r_ABF_Sverige_v3.pptx`, byt ut den filen här när den ändras. Sedan 2026-10-06 skiljer den sig från v3: årtalet i källraden på bild 24 (2014, v3 har 2006), och sedan källkontrollen 2026-11-04 bild 4 till 10, 13, 15, 22, 26, 28, 31 och 35 (se `BACKLOG.md`). |
 | `.nojekyll` | Stänger av Jekyll på Pages, så filerna serveras som de är. |
 
@@ -83,7 +84,7 @@ graph LR
 - Bygge: `build.py` (Python) gör `index.html` ur `sources.json` och `template.html`
 - Stil: lånar `/style.css` från orgutveckling.se, bara tabellen stilas lokalt
 - Data: `sources.json`, ingen backend
-- Tester: `assert` i `build.py` och `refresh.py`, och `node check_page.js` med Playwright
+- Tester: `assert` i `build.py` och `refresh.py`, `check_refresh.py`, och `node check_page.js` med Playwright
 - Hosting: GitHub Pages, orgutveckling.se/konflikt, olistad med noindex
 
 ## Audits
