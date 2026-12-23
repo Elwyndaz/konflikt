@@ -175,6 +175,18 @@ const FILES = {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.reload();
+    // Kolumnrubrikerna, framåt och bakåt: bakåt låg År och Citeringar helt bakom den klistrade Text-rubriken.
+    await page.locator('thead button').first().focus();
+    const rubriker = [];
+    for (let i = 1; i < 21; i++) {
+      await page.keyboard.press(i < 11 ? 'Tab' : 'Shift+Tab');
+      rubriker.push(await page.evaluate(() => {
+        const a = document.activeElement, q = a?.getBoundingClientRect();
+        if (!a?.closest('thead') || !q) return '';
+        return [0.1, 0.9].every((f) => a.contains(document.elementFromPoint(q.left + q.width * f, q.top + q.height / 2))) ? '' : a.textContent;
+      }));
+    }
+    expect(`dolda kolumnrubriker vid tabbning, ${width}px`, rubriker.filter(Boolean).join(', '), '');
     await page.locator('thead button').last().focus();
     let dolda = 0;
     for (let i = 0; i < 30; i++) {

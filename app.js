@@ -32,12 +32,12 @@ head.addEventListener('click', (e) => {
 // klistrade textkolumnen (Titel, från 760 px) eller utanför ramens högerkant (sista kopieringsknappen i mobil).
 // Bara :focus-visible: ett musklick som rullar under pekaren kan annars tappa klicket.
 const ram = /** @type {HTMLElement} */ (table.parentElement);
-body.addEventListener('focusin', (e) => {
+table.addEventListener('focusin', (e) => {
   const el = /** @type {Element} */ (e.target);
   if (!el.matches(':focus-visible')) return;
-  const text = /** @type {HTMLElement | null} */ (el.closest('tr')?.querySelector('td.text') ?? null);
-  ram.style.scrollPaddingLeft = text && getComputedStyle(text).position === 'sticky' ? text.offsetWidth + 'px' : '';
-  ram.style.scrollPaddingTop = head.offsetHeight + 'px';
+  const text = el.closest('tr')?.cells[2]; // left är auto när kolumnen inte är klistrad
+  ram.style.scrollPaddingLeft = text && !text.contains(el) && getComputedStyle(text).left !== 'auto' ? text.offsetWidth + 'px' : '';
+  ram.style.scrollPaddingTop = head.contains(el) ? '' : head.offsetHeight + 'px';
   // WebKit och Firefox rullar fönstret så att ramen hamnar överst, under sajtens klistrade sidhuvud: knappar i översta raden doldes.
   document.documentElement.style.scrollPaddingTop = (/** @type {HTMLElement | null} */ (document.querySelector('.site-header'))?.offsetHeight ?? 0) + 'px';
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
