@@ -95,7 +95,7 @@ graph LR
 - WCAG 2.2 AA (automated): 2026-12-23, needs-review, axe-core 4.14.0 0 violations and 0 incomplete at 390 px; by script: English titles marked lang=en (3.1.2), skip link, keyboard focus never hidden (check_page.js), 320 px and text spacing (1.4.12) without clipping; no screen-reader pass
 - OG image: 2026-10-27, pass, 1200x630 PNG, https://orgutveckling.se/konflikt/og.png, screenshot of the top of the page, checked live and by eye
 - Database: 2026-10-25, none, static site
-- OWASP Top 10: 2026-10-30, pass, code review (Mistral Large; Claude read only the verdict line, lows unread), no live probe; 0 high, 0 medium reported
+- OWASP Top 10: 2026-12-23, pass, all source files read in full. Injection: script payload tried in every text and link field of sources.json, escaped or rejected (n was unescaped, now must be an integer); javascript: links rejected. Misconfiguration: live CSP without inline scripts, HSTS, nosniff, frame DENY, http redirects to https. Integrity: no third-party script in the repo's pages, no dependencies. Access control, authentication, SSRF and logging: n/a, static site without login, server or storage
 - ZAP baseline: 2026-10-27, n/a, static site on GitHub Pages with no server, cookies or forms; headers, TLS and markup are covered by their own columns, so a passive ZAP scan would repeat them
 - Dependabot: 2026-10-29, pass, 0 open alerts
 - UX (automated): 2026-12-23, warn, 5 of 6 script checks pass on the local build (no --interact); what is left of Fitts targets: the site wordmark 24 px (style.css in elwyndaz.github.io), and the copy buttons, which measure 36 px but have a 44 px hit area through ::before (tested in check_page.js); no findings in the table view at 393 and 1280 px, full law-by-law review not done

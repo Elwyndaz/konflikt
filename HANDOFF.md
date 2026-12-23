@@ -154,3 +154,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 De sex godkända förslagen var redan byggda. Mätt: Markup, Lighthouse, TLS, internet.nl, Git history, WCAG och UX, se `## Audits` i `CONTEXT.md`. Två fel rättade: engelska titlar saknade språkmärkning, och "Fri fulltext" hade 19 px tryckyta, se `BACKLOG.md`.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Ingen sidrullning vid 393 px i Chromium, WebKit och Firefox eller vid 1280 px i Chromium. Kvar för Patrik: Zotero-provet, e-postadressen i historiken, Cloudflare-inställningarna och inloggningen till Search Console.
+
+## Kvotbatch 2026-12-23, omgång 3, grenen `kvot3/2026-12-23` (klar)
+
+Hela repot läst, även bildspelets text och anteckningar. Tre fel rättade, detaljer i `BACKLOG.md` under Sidan: länk till en källa landade under tabellhuvudet vid första besöket, kolumnrubriker doldes vid tabbning, och `n` skrevs oescapat. Bildspelets referenser är ordagrant lika med tabellens, utom Glasl (1982) som bara står i tabellen och fyra poddavsnitt som bara står i bildspelet. Ny fråga till Patrik: ändringsloggen i pptx-filen.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla koden. Den fristående granskningen av diffen gjordes inte, sessionen kunde inte starta en egen agent. `refresh.py` är läst men inte körd.
