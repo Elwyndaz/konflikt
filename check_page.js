@@ -316,6 +316,18 @@ const FILES = {
       expect(`öppnat svar vid ${width}px`, `${await svar.nth(0).locator('.hander').innerText()} ${await svar.nth(0).locator('.varfor').innerText()} ${await svar.nth(0).locator('.kalla').innerText()}`, `${s.hander} ${s.varfor} Källa: Yeomans m.fl. (2020)`);
       await svar.nth(1).locator('summary').click();
       expect(`ett svar öppet i taget vid ${width}px`, await svar.evaluateAll((/** @type {HTMLDetailsElement[]} */ d) => d.map((x) => Number(x.open)).join()), '0,1,0');
+      // Utfallet syns var i fönstret man än trycker: högt upp drog det förra svaret, som stängs, med sig sidan uppåt,
+      // och längst ner öppnades utfallet nedanför kanten.
+      for (const [lage, y] of [['högt upp', 110], ['längst ner', 745]]) {
+        await svar.evaluateAll((/** @type {HTMLDetailsElement[]} */ d, /** @type {boolean} */ forra) => d.forEach((x, i) => { x.open = forra && i === 1; }), lage === 'högt upp');
+        await svar.nth(2).locator('summary').evaluate((/** @type {Element} */ e, /** @type {number} */ till) => scrollBy({ top: e.getBoundingClientRect().top - till, behavior: 'instant' }), y);
+        await svar.nth(2).locator('summary').click();
+        await o.waitForTimeout(200);
+        expect(`utfallet av ett svar ${lage} vid ${width}px`, await svar.nth(2).evaluate((/** @type {Element} */ d) => ['.hander', '.kalla'].map((v) => {
+          const e = d.querySelector(v), q = e?.getBoundingClientRect();
+          return !!e && !!q && e.contains(document.elementFromPoint(q.left + 5, q.top + q.height / 2)) ? 'syns' : 'dold';
+        }).join()), 'syns,syns');
+      }
       // Tangentbord: framåt till slutet, bakåt ett steg, och börja om. Fokus ska ligga på det nya lägets rubrik, synligt.
       const tryck = async (/** @type {string} */ namn) => {
         await o.locator('.lage-nav button:visible', { hasText: namn }).focus();

@@ -125,3 +125,10 @@ ovning.addEventListener('click', (e) => {
   rubrik.focus({ preventScroll: true });
   rubrik.scrollIntoView({ block: 'nearest' });
 });
+
+// Utfallet ska synas direkt: svaret ovanför stängs och drar sidan uppåt, och längst ner öppnas utfallet under kanten.
+// toggle bubblar inte, därför fångas den på vägen ner.
+ovning.addEventListener('toggle', (e) => {
+  const svar = /** @type {HTMLDetailsElement} */ (e.target);
+  if (svar.open) svar.scrollIntoView({ block: 'nearest' });
+}, true);

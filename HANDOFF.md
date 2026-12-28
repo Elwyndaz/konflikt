@@ -178,3 +178,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 Ny övning överst på sidan, se `CONTEXT.md` och `BACKLOG.md` under Övningen. `sources.json` och bildspelet är orörda. Val som gjordes: läsanvisningen om sortering och kopiering flyttades från ingressen till en egen rubrik, Källorna, ovanför tabellen, eftersom övningen nu ligger emellan. Bokstavsförklaringen A till D flyttades med. `og.png` är omtagen.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Inte prövat: riktig iPhone, riktig skärmläsare. Öppet för Patrik: ton och placering.
+
+## Prövning av övningen 2026-12-29, grenen `forska-prov/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Övningen använd som besökare och diffen läst av en annan agent än den som byggde. Två fel rättade: utfallet kunde hamna utanför fönstret, och ett påstående saknade stöd i den angivna källan. Detaljer i `BACKLOG.md` under Övningen.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla koden, `check_refresh.py` PASS. Inte prövat: riktig iPhone, riktig skärmläsare. Artiklarna bakom Yeomans, Galinsky, Dijkstra och de andra forskningskällorna är inte lästa om, bara jämförda med bildspelet.
