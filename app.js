@@ -113,3 +113,15 @@ alla.addEventListener('click', async () => {
   alla.textContent = ok ? klart : 'Kunde inte kopiera';
   setTimeout(() => { alla.textContent = allaText; }, 2500);
 });
+
+// Övningen: visa ett läge i taget. Svaren öppnas och stängs av webbläsaren själv (details med samma name).
+const ovning = /** @type {HTMLElement} */ (document.getElementById('ovning'));
+ovning.addEventListener('click', (e) => {
+  const knapp = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('button[data-till]'));
+  if (!knapp) return;
+  if ('borjaOm' in knapp.dataset) for (const d of ovning.querySelectorAll('details')) d.open = false;
+  for (const l of /** @type {NodeListOf<HTMLElement>} */ (ovning.querySelectorAll('.lage'))) l.hidden = l.id !== knapp.dataset.till;
+  const rubrik = /** @type {HTMLElement} */ (ovning.querySelector('.lage:not([hidden]) h3'));
+  rubrik.focus({ preventScroll: true });
+  rubrik.scrollIntoView({ block: 'nearest' });
+});

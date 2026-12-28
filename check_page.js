@@ -291,6 +291,85 @@ const FILES = {
     }), true);
   }
 
+  // Övningen "Vad gör du?": fyra lägen, tre svar i varje, ett läge i taget.
+  const ovn = JSON.parse(fs.readFileSync(path.join(__dirname, 'ovning.json'), 'utf8'));
+  const prov = async (/** @type {any} */ val) => {
+    const sida = await browser.newPage(val);
+    sida.on('pageerror', (/** @type {Error} */ e) => errors.push('js-fel i övningen: ' + e.message));
+    await sida.route('**/*', (/** @type {any} */ route) => {
+      const hit = FILES[new URL(route.request().url()).pathname];
+      return hit ? route.fulfill({ body: fs.readFileSync(hit[0]), contentType: hit[1] }) : route.abort();
+    });
+    await sida.goto('http://localhost/konflikt/');
+    return sida;
+  };
+  const synliga = (/** @type {any} */ sida) => sida.locator('.lage:visible').evaluateAll((/** @type {Element[]} */ l) => l.map((x) => x.id).join());
+  if (!(await page.locator('#ovning').count())) errors.push('övningen saknas på sidan');
+  else {
+    for (const width of [320, 393, 1280]) {
+      const o = await prov({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+      expect(`övningen vid ${width}px: synligt från start`, `${await synliga(o)} ${await o.locator('.svar summary:visible').count()} svar`, 'lage-1 3 svar');
+      // Musklick: konsekvens, varför och källa visas, och nästa svar stänger det förra.
+      const svar = o.locator('#lage-1 details');
+      await svar.nth(0).locator('summary').click();
+      const s = ovn.lagen[0].svar[0];
+      expect(`öppnat svar vid ${width}px`, `${await svar.nth(0).locator('.hander').innerText()} ${await svar.nth(0).locator('.varfor').innerText()} ${await svar.nth(0).locator('.kalla').innerText()}`, `${s.hander} ${s.varfor} Källa: Yeomans m.fl. (2020)`);
+      await svar.nth(1).locator('summary').click();
+      expect(`ett svar öppet i taget vid ${width}px`, await svar.evaluateAll((/** @type {HTMLDetailsElement[]} */ d) => d.map((x) => Number(x.open)).join()), '0,1,0');
+      // Tangentbord: framåt till slutet, bakåt ett steg, och börja om. Fokus ska ligga på det nya lägets rubrik, synligt.
+      const tryck = async (/** @type {string} */ namn) => {
+        await o.locator('.lage-nav button:visible', { hasText: namn }).focus();
+        await o.keyboard.press('Enter');
+        return o.evaluate(() => {
+          const a = document.activeElement, q = a?.getBoundingClientRect();
+          const syns = !!a && !!q && a.contains(document.elementFromPoint(q.left + 5, q.top + q.height / 2));
+          return `${a?.tagName} ${a?.closest('.lage')?.id} ${syns ? 'syns' : 'dold'}`;
+        });
+      };
+      const matt = async () => {
+        const fel = await o.evaluate(() => [...document.querySelectorAll('.hopp a, .ovning summary, .ovning button, .ovning .kalla')]
+          .filter((e) => { const h = e.getBoundingClientRect().height; return h > 0 && h < 44; }).map((e) => e.textContent).join(', '));
+        expect(`tryckytor under 44 px i övningen vid ${width}px`, fel, '');
+        expect(`sidrullning i övningen vid ${width}px`, await o.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      };
+      await matt();
+      for (const [namn, till] of [['Nästa läge', 'lage-2'], ['Nästa läge', 'lage-3'], ['Föregående', 'lage-2'], ['Nästa läge', 'lage-3'], ['Nästa läge', 'lage-4'], ['Fyra saker', 'lage-5'], ['Börja om', 'lage-1']]) {
+        expect(`${namn} till ${till} vid ${width}px`, `${await tryck(namn)} ${await synliga(o)}`, `H3 ${till} syns ${till}`);
+        await matt();
+      }
+      expect(`Börja om stänger svaren vid ${width}px`, await o.locator('.ovning details[open]').count(), 0);
+
+      // Källänken går till rätt rad, märkt och synlig, även när tabellen är sorterad och rullad.
+      await o.locator('thead').getByRole('button', { name: 'Citeringar', exact: true }).click();
+      await o.evaluate(() => document.querySelector('.tabellram')?.scrollTo(0, 3000));
+      await svar.nth(2).locator('summary').click();
+      await svar.nth(2).locator('.kalla').click();
+      expect(`källänk efter sortering vid ${width}px`, await o.evaluate(() => {
+        const tr = /** @type {HTMLTableRowElement | null} */ (document.querySelector('tr:target')), q = tr?.cells[2].getBoundingClientRect();
+        if (!tr || !q) return 'ingen rad';
+        // Vid 320 px kan textkolumnen ligga utanför i sidled: mät i första cellen.
+        const c = tr.cells[0].getBoundingClientRect();
+        return `${tr.id} ${tr.cells[0].contains(document.elementFromPoint(c.left + c.width / 2, c.top + 6)) ? 'syns' : 'dold'} ${getComputedStyle(tr.cells[0]).boxShadow !== 'none' ? 'märkt' : 'omärkt'}`;
+      }), 'jordan-ua syns märkt');
+      await o.close();
+    }
+    expect('källänkar utan rad i tabellen', await page.evaluate(() => [...document.querySelectorAll('.ovning .kalla')].map((a) => a.getAttribute('href') ?? '').filter((h) => !document.querySelector('tbody tr' + h)).join()), '');
+    expect('antal källänkar', await page.locator('.ovning .kalla').count(), 12);
+    // Utan skript ska allt gå att läsa, utan döda knappar.
+    const utanJs = await prov({ viewport: { width: 393, height: 800 }, javaScriptEnabled: false });
+    expect('lägen utan skript', `${await synliga(utanJs)} ${await utanJs.locator('.lage-nav:visible').count()}`, 'lage-1,lage-2,lage-3,lage-4,lage-5 0');
+    await utanJs.close();
+    // Aktuellt steg ska skilja sig från de andra även i tvingade färger, och övningen ska inte skrivas ut.
+    const o = await prov({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
+    expect('aktuellt steg i tvingade färger', await o.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('#lage-1 .trappa li')].map((l) => getComputedStyle(l).backgroundColor);
+      return a !== b;
+    }), true);
+    await o.emulateMedia({ media: 'print' });
+    expect('övningen i utskrift', await o.locator('.ovning:visible, .hopp:visible').count(), 0);
+    await o.close();
+  }
+
   // Med sajtens typsnitt, 700 ms sena som på ett första besök: inga anrop till andra domäner (integritetspolicyn), och
   // kolumnerna får knappt flytta sig när typsnitten byts in (0,039 utan reservtypsnitten, 0,012 med).
   const sajt = path.dirname(FILES['/style.css'][0]);
@@ -331,6 +410,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: övning, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();

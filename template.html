@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="512x512" href="/logo.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Konflikt: källor och läsordning | Centrum för Organisations-Utveckling</title>
-<meta name="description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning och bildspelet att ladda ner.">
+<meta name="description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
 <link rel="canonical" href="https://orgutveckling.se/konflikt/">
 <!-- Förhandsbild när länken delas (mejl, Teams, LinkedIn); påverkar inte noindex. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Konflikt: källor och läsordning">
-<meta property="og:description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning och bildspelet att ladda ner.">
+<meta property="og:description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
 <meta property="og:url" content="https://orgutveckling.se/konflikt/">
 <meta property="og:image" content="https://orgutveckling.se/konflikt/og.png">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,47 @@
 :root{--serif:'Newsreader','Newsreader reserv',Georgia,serif;--sans:'IBM Plex Sans','Plex reserv',system-ui,sans-serif;--mono:'IBM Plex Mono','Courier New',monospace}
 .page-head h1{max-width:none}
 .page-head .ingress{max-width:72ch}
-.forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;font-size:14px;color:var(--brod)}
+/* Övningen: ett läge i taget. Trappan är Glasls nio steg, nedåt som i bildspelet. */
+.hopp{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:8px;font-size:15px}
+.hopp a,.ovning .kalla{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.ovning,.kallsektion{margin-top:30px;padding-top:26px;border-top:1px solid var(--black)}
+.ovning h2,.kallsektion h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em}
+.ovning .inledning,.kallsektion h2+p{margin-top:10px;max-width:72ch;color:var(--brod)}
+.lage{display:grid;gap:22px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
+.lage[hidden]{display:none}
+.lage h3{font:500 16px/1.4 var(--sans)}
+.lage h3:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.trappa{display:grid;grid-template-columns:repeat(9,1fr);align-items:end;gap:2px;max-width:420px;margin-top:12px}
+.trappa li{display:grid;align-items:end;justify-items:center;height:calc(22px + (9 - var(--steg))*5px);padding-bottom:3px;font-size:12px;line-height:1.2;color:var(--brod);background:var(--papper-mork);border-top:2px solid var(--dampad)}
+.trappa [aria-current]{color:var(--papper);background:var(--accent);border-color:var(--accent);font-weight:600}
+@media(forced-colors:active){.trappa [aria-current]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
+.steg{margin-top:10px;font-size:14px;color:var(--brod)}
+.steg b{font-weight:600;color:var(--black)}
+.situation{margin-top:18px;font-family:var(--serif);font-size:21px;line-height:1.4;max-width:46ch}
+.fraga{margin-top:10px;font-weight:600}
+.svar{border-top:1px solid var(--black)}
+.svar details{border-bottom:1px solid var(--linje)}
+.svar summary{display:flex;justify-content:space-between;gap:20px;min-height:44px;padding:13px 0;cursor:pointer;list-style:none;line-height:1.5;transition:color var(--t)}
+.svar summary::-webkit-details-marker{display:none}
+.svar summary::after{content:"+" / "";flex-shrink:0;font:400 20px/1.2 var(--mono);color:var(--accent)}
+.svar details[open] summary::after{content:"\2013" / ""}
+@media(hover:hover){.svar summary:hover{color:var(--accent)}}
+.utfall{padding:2px 0 10px 18px;margin-bottom:16px;border-left:3px solid var(--accent)}
+.hander{font-family:var(--serif);font-size:22px;line-height:1.3}
+.varfor{margin-top:8px;font-size:15px;color:var(--brod)}
+.ovning .kalla{font-size:14px}
+.lage-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ta-med{max-width:60ch;margin-top:12px;border-top:1px solid var(--black)}
+.ta-med li{padding:12px 0;border-bottom:1px solid var(--linje);font-family:var(--serif);font-size:20px;line-height:1.35}
+.karta{margin-top:16px;color:var(--brod)}
+@media(min-width:900px){
+  .lage{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .lage-nav{grid-column:2}
+  .lage.slut>*{grid-column:1/-1}
+}
+.forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px;color:var(--brod)}
 .forklaring li{display:flex;align-items:center;gap:8px}
-.hamta{margin-top:26px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
+.hamta{margin-top:44px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
 .hamta p{margin:0}
 /* Sajtens --dampad ger 4,04:1 mot --papper-mork: för lite för 11 px. Samma färg som tabellrubrikerna på samma bakgrund. */
 .hamta .eyebrow{color:var(--brod)}
@@ -126,13 +164,15 @@
   .kallor .titel .fri{font-size:inherit;padding:0;margin:0}
   /* Webbläsaren skriver inte ut bakgrunder: den ljusa bokstaven blev blekgrå på vitt. */
   .grupp{color:var(--black);background:none}
-  .kopiera,.allt{display:none}
+  .kopiera,.allt,.hopp,.ovning{display:none}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Misslyckad kopiering: statusraden, annars bara för skärmläsare, visas nederst i fönstret. */
 #status.fel{position:fixed;z-index:10;left:16px;right:16px;bottom:16px;width:fit-content;height:auto;margin:0 auto;padding:12px 18px;clip-path:none;white-space:normal;font-size:15px;color:var(--papper);background:var(--black);border:1px solid var(--papper)}
 @media print{#status.fel{display:none}}
 </style>
+<!-- Utan skript: alla lägen på en gång, utan knappar som inte gör något. -->
+<noscript><style>.lage[hidden]{display:grid}.lage-nav{display:none}</style></noscript>
 </head>
 <body>
 
@@ -147,16 +187,26 @@
   <div class="page-head">
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; {{checked}}</p>
     <h1>Källor och läsordning</h1>
-    <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet. Ursprungsordningen är läsordningen. Klicka på en kolumnrubrik för att sortera, en gång till för att vända. Kopieringsknappen tar med kursiven till Word.</p>
-    <ul class="forklaring">{{legend}}</ul>
+    <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet, och en kort övning där du prövar dig själv.</p>
+    <p class="hopp"><a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
 
-  <div class="hamta">
+  <section id="ovning" class="ovning" aria-labelledby="ovning-rubrik">
+    <h2 id="ovning-rubrik">Vad gör du?</h2>
+    <p class="inledning">Du och Kim planerar höstens kursprogram och är oense. Fyra lägen, tre svar i varje. Välj det du själv skulle göra och se vad som händer. Exemplet är påhittat, råden kommer ur källorna.</p>
+{{ovning}}
+  </section>
+
+  <div class="hamta" id="bildspel">
     <p class="eyebrow">Föredraget</p>
     <p><a href="konfliktkompetens.pptx" download>Ladda ner bildspelet</a></p>
     <p>PowerPoint, 277&nbsp;kB. 37 bilder, varav sju dolda extrabilder. Talarstöd och fullständiga källhänvisningar ligger i anteckningsfältet.</p>
   </div>
 
+  <section id="kallor" class="kallsektion" aria-labelledby="kallor-rubrik">
+  <h2 id="kallor-rubrik">Källorna</h2>
+  <p>Ursprungsordningen är läsordningen. Klicka på en kolumnrubrik för att sortera, en gång till för att vända. Kopieringsknappen tar med kursiven till Word.</p>
+  <ul class="forklaring">{{legend}}</ul>
   <p class="allt"><button type="button" id="alla" class="btn-outline">Kopiera hela referenslistan</button> <span>Alla {{n}} i bokstavsordning, med kursiv och hängande indrag för Word.</span></p>
 
   <div class="tabellram" tabindex="0" role="region" aria-label="Källtabell, går att rulla i sidled">
@@ -168,6 +218,7 @@
       </tbody>
     </table>
   </div>
+  </section>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 
   <div class="fot">

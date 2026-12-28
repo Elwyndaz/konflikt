@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="512x512" href="/logo.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Konflikt: källor och läsordning | Centrum för Organisations-Utveckling</title>
-<meta name="description" content="42 texter bakom ett föredrag om konflikter på jobbet, med läsordning och bildspelet att ladda ner.">
+<meta name="description" content="42 texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
 <link rel="canonical" href="https://orgutveckling.se/konflikt/">
 <!-- Förhandsbild när länken delas (mejl, Teams, LinkedIn); påverkar inte noindex. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Konflikt: källor och läsordning">
-<meta property="og:description" content="42 texter bakom ett föredrag om konflikter på jobbet, med läsordning och bildspelet att ladda ner.">
+<meta property="og:description" content="42 texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
 <meta property="og:url" content="https://orgutveckling.se/konflikt/">
 <meta property="og:image" content="https://orgutveckling.se/konflikt/og.png">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,47 @@
 :root{--serif:'Newsreader','Newsreader reserv',Georgia,serif;--sans:'IBM Plex Sans','Plex reserv',system-ui,sans-serif;--mono:'IBM Plex Mono','Courier New',monospace}
 .page-head h1{max-width:none}
 .page-head .ingress{max-width:72ch}
-.forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;font-size:14px;color:var(--brod)}
+/* Övningen: ett läge i taget. Trappan är Glasls nio steg, nedåt som i bildspelet. */
+.hopp{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:8px;font-size:15px}
+.hopp a,.ovning .kalla{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.ovning,.kallsektion{margin-top:30px;padding-top:26px;border-top:1px solid var(--black)}
+.ovning h2,.kallsektion h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em}
+.ovning .inledning,.kallsektion h2+p{margin-top:10px;max-width:72ch;color:var(--brod)}
+.lage{display:grid;gap:22px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
+.lage[hidden]{display:none}
+.lage h3{font:500 16px/1.4 var(--sans)}
+.lage h3:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.trappa{display:grid;grid-template-columns:repeat(9,1fr);align-items:end;gap:2px;max-width:420px;margin-top:12px}
+.trappa li{display:grid;align-items:end;justify-items:center;height:calc(22px + (9 - var(--steg))*5px);padding-bottom:3px;font-size:12px;line-height:1.2;color:var(--brod);background:var(--papper-mork);border-top:2px solid var(--dampad)}
+.trappa [aria-current]{color:var(--papper);background:var(--accent);border-color:var(--accent);font-weight:600}
+@media(forced-colors:active){.trappa [aria-current]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
+.steg{margin-top:10px;font-size:14px;color:var(--brod)}
+.steg b{font-weight:600;color:var(--black)}
+.situation{margin-top:18px;font-family:var(--serif);font-size:21px;line-height:1.4;max-width:46ch}
+.fraga{margin-top:10px;font-weight:600}
+.svar{border-top:1px solid var(--black)}
+.svar details{border-bottom:1px solid var(--linje)}
+.svar summary{display:flex;justify-content:space-between;gap:20px;min-height:44px;padding:13px 0;cursor:pointer;list-style:none;line-height:1.5;transition:color var(--t)}
+.svar summary::-webkit-details-marker{display:none}
+.svar summary::after{content:"+" / "";flex-shrink:0;font:400 20px/1.2 var(--mono);color:var(--accent)}
+.svar details[open] summary::after{content:"\2013" / ""}
+@media(hover:hover){.svar summary:hover{color:var(--accent)}}
+.utfall{padding:2px 0 10px 18px;margin-bottom:16px;border-left:3px solid var(--accent)}
+.hander{font-family:var(--serif);font-size:22px;line-height:1.3}
+.varfor{margin-top:8px;font-size:15px;color:var(--brod)}
+.ovning .kalla{font-size:14px}
+.lage-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ta-med{max-width:60ch;margin-top:12px;border-top:1px solid var(--black)}
+.ta-med li{padding:12px 0;border-bottom:1px solid var(--linje);font-family:var(--serif);font-size:20px;line-height:1.35}
+.karta{margin-top:16px;color:var(--brod)}
+@media(min-width:900px){
+  .lage{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .lage-nav{grid-column:2}
+  .lage.slut>*{grid-column:1/-1}
+}
+.forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px;color:var(--brod)}
 .forklaring li{display:flex;align-items:center;gap:8px}
-.hamta{margin-top:26px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
+.hamta{margin-top:44px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
 .hamta p{margin:0}
 /* Sajtens --dampad ger 4,04:1 mot --papper-mork: för lite för 11 px. Samma färg som tabellrubrikerna på samma bakgrund. */
 .hamta .eyebrow{color:var(--brod)}
@@ -126,13 +164,15 @@
   .kallor .titel .fri{font-size:inherit;padding:0;margin:0}
   /* Webbläsaren skriver inte ut bakgrunder: den ljusa bokstaven blev blekgrå på vitt. */
   .grupp{color:var(--black);background:none}
-  .kopiera,.allt{display:none}
+  .kopiera,.allt,.hopp,.ovning{display:none}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Misslyckad kopiering: statusraden, annars bara för skärmläsare, visas nederst i fönstret. */
 #status.fel{position:fixed;z-index:10;left:16px;right:16px;bottom:16px;width:fit-content;height:auto;margin:0 auto;padding:12px 18px;clip-path:none;white-space:normal;font-size:15px;color:var(--papper);background:var(--black);border:1px solid var(--papper)}
 @media print{#status.fel{display:none}}
 </style>
+<!-- Utan skript: alla lägen på en gång, utan knappar som inte gör något. -->
+<noscript><style>.lage[hidden]{display:grid}.lage-nav{display:none}</style></noscript>
 </head>
 <body>
 
@@ -147,16 +187,38 @@
   <div class="page-head">
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; <span class="datum">2026-12-03</span></p>
     <h1>Källor och läsordning</h1>
-    <p class="ingress">42 texter bakom ett föredrag om konflikter på jobbet. Ursprungsordningen är läsordningen. Klicka på en kolumnrubrik för att sortera, en gång till för att vända. Kopieringsknappen tar med kursiven till Word.</p>
-    <ul class="forklaring"><li><span class="grupp grupp-a">A</span> Läs hela</li><li><span class="grupp grupp-b">B</span> Abstract plus ett ställe</li><li><span class="grupp grupp-c">C</span> Bara abstract</li><li><span class="grupp grupp-d">D</span> Hoppa över</li></ul>
+    <p class="ingress">42 texter bakom ett föredrag om konflikter på jobbet, och en kort övning där du prövar dig själv.</p>
+    <p class="hopp"><a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
 
-  <div class="hamta">
+  <section id="ovning" class="ovning" aria-labelledby="ovning-rubrik">
+    <h2 id="ovning-rubrik">Vad gör du?</h2>
+    <p class="inledning">Du och Kim planerar höstens kursprogram och är oense. Fyra lägen, tre svar i varje. Välj det du själv skulle göra och se vad som händer. Exemplet är påhittat, råden kommer ur källorna.</p>
+<div class="lage" id="lage-1"><div><h3 tabindex="-1">Läge 1 av 4</h3><ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1" aria-current="step">1</li><li style="--steg:2">2</li><li style="--steg:3">3</li><li style="--steg:4">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol><p class="steg"><b>Steg 1 av 9: Hårdnande ståndpunkter</b><br>Tröskeln till steg 2: knep i stället för argument</p><p class="situation">Du vill ha färre kurser i höst, Kim vill ha fler. På mötet säger Kim: ”Så du vill alltså lägga ner verksamheten?”</p><p class="fraga">Vad svarar du?</p></div><div class="svar"><details name="lage-1"><summary>”Nej, det har jag inte sagt. Det går inte, eftersom vi är för få.”</summary><div class="utfall"><p class="hander">Kim räknar upp varför du har fel.</p><p class="varfor">Du har kanske rätt i sak, men svar med många ”nej”, ”inte” och ”eftersom” uppfattades som mindre mottagliga i studien.</p><a class="kalla" href="#yeomans-2020">Källa: Yeomans m.fl. (2020)</a></div></details>
+<details name="lage-1"><summary>”Jag förstår att du är rädd om utbudet, och det är jag också. Jag tror att vi är för få för alla kurser. Ska vi titta på vilka som betyder mest?”</summary><div class="utfall"><p class="hander">Kim säger: ”Okej, visa hur du tänker.”</p><p class="varfor">Du bekräftar, börjar i det ni är överens om och tonar ner tvärsäkerheten. Budskapet i sak är detsamma.</p><a class="kalla" href="#yeomans-2020">Källa: Yeomans m.fl. (2020)</a></div></details>
+<details name="lage-1"><summary>”Chefen tycker som jag, så det är ingen idé att diskutera.”</summary><div class="utfall"><p class="hander">Kim tystnar och går till chefen efter mötet.</p><p class="varfor">Att hänvisa till en auktoritet i stället för sakskäl är ett av knepen som för konflikten mot steg 2.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details></div><p class="lage-nav"><button type="button" class="btn-primary" data-till="lage-2">Nästa läge</button></p></div>
+<div class="lage" id="lage-2" hidden><div><h3 tabindex="-1">Läge 2 av 4</h3><ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2" aria-current="step">2</li><li style="--steg:3">3</li><li style="--steg:4">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol><p class="steg"><b>Steg 2 av 9: Polarisering och debatt</b><br>Tröskeln till steg 3: fullbordat faktum</p><p class="situation">Två veckor senare är ni fortfarande oense. Programmet ska till tryck på fredag, och Kim svarar inte på ditt mejl.</p><p class="fraga">Vad gör du?</p></div><div class="svar"><details name="lage-2"><summary>Skickar din version till tryck och berättar efteråt.</summary><div class="utfall"><p class="hander">Kim ser programmet först när det är tryckt.</p><p class="varfor">Att handla utan att fråga ställer den andre inför fullbordat faktum. Då har handling ersatt samtal.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details>
+<details name="lage-2"><summary>Låter det bero och hoppas att det löser sig.</summary><div class="utfall"><p class="hander">Fredagen kommer, inget är bestämt och du sover dåligt.</p><p class="varfor">Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, genom att undvika eller ge efter. Studien visar samband, inte orsak.</p><a class="kalla" href="#dijkstra-2009">Källa: Dijkstra m.fl. (2009)</a></div></details>
+<details name="lage-2"><summary>Går till Kim: ”Vi behöver bestämma oss före fredag. Vad är viktigast för dig att få med?”</summary><div class="utfall"><p class="hander">Kim nämner två kurser. De andra kan vänta.</p><p class="varfor">Du frågar vad Kim vill och tänker. I ett förhandlingsexperiment nådde 76 % av paren en uppgörelse när den ena tog den andras perspektiv, mot 39 % utan.</p><a class="kalla" href="#galinsky-2008">Källa: Galinsky m.fl. (2008)</a></div></details></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-1">Föregående</button><button type="button" class="btn-primary" data-till="lage-3">Nästa läge</button></p></div>
+<div class="lage" id="lage-3" hidden><div><h3 tabindex="-1">Läge 3 av 4</h3><ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2">2</li><li style="--steg:3" aria-current="step">3</li><li style="--steg:4">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol><p class="steg"><b>Steg 3 av 9: Handling i stället för ord</b><br>Tröskeln till steg 4: förtäckta personangrepp</p><p class="situation">Vid fikat säger Kim med ett leende: ”Fråga inte mig, det är ju du som bestämmer allt här.” De andra skrattar.</p><p class="fraga">Vad gör du?</p></div><div class="svar"><details name="lage-3"><summary>Pratar med Kim i enrum: ”Jag blev ledsen vid fikat. Hur ser du på det som har hänt med kursprogrammet?”</summary><div class="utfall"><p class="hander">Kim säger: ”Jag kände mig överkörd.”</p><p class="varfor">Att först gå till personen det gäller, och sedan till chefen om det inte hjälper, är en spelregel som forskarna nämner som exempel.</p><a class="kalla" href="#oneill-mclarnon-2018">Källa: O&#x27;Neill och McLarnon (2018)</a></div></details>
+<details name="lage-3"><summary>Svarar i samma ton: ”Någon måste ju göra jobbet.”</summary><div class="utfall"><p class="hander">Fler skrattar. Kim reser sig och går.</p><p class="varfor">Ironi och antydningar går att förneka men kränker ändå. Enligt Glasls trappa börjar den andre då planera sin hämnd.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details>
+<details name="lage-3"><summary>Tar upp det på personalmötet, så att alla får säga vad de tycker.</summary><div class="utfall"><p class="hander">Kollegorna börjar välja sida.</p><p class="varfor">När det har blivit personligt kan det förvärra konflikten att ventilera öppet i gruppen.</p><a class="kalla" href="#jehn-bendersky-2003">Källa: Jehn och Bendersky (2003)</a></div></details></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-2">Föregående</button><button type="button" class="btn-primary" data-till="lage-4">Nästa läge</button></p></div>
+<div class="lage" id="lage-4" hidden><div><h3 tabindex="-1">Läge 4 av 4</h3><ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2">2</li><li style="--steg:3">3</li><li style="--steg:4" aria-current="step">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol><p class="steg"><b>Steg 4 av 9: Värnad image och koalitioner</b><br>Tröskeln till steg 5: offentlig kränkning</p><p class="situation">Kim har mejlat hela kontoret att du ”alltid mörkar” och inte går att lita på. Du har redan försökt prata med Kim två gånger.</p><p class="fraga">Vad gör du?</p></div><div class="svar"><details name="lage-4"><summary>Svarar alla med din version.</summary><div class="utfall"><p class="hander">Tråden växer hela eftermiddagen.</p><p class="varfor">När någons anseende kränks inför andra går konflikten mot steg 5, och därifrån är det mycket svårt att backa.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details>
+<details name="lage-4"><summary>Berättar för närmaste chef vad som har hänt och ber om hjälp.</summary><div class="utfall"><p class="hander">Chefen pratar med er var för sig och säger att sådana mejl ska upphöra.</p><p class="varfor">Det är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling: närmaste chef när ni inte har rett ut det själva, högre chef om det inte går att gå till den närmaste. Skyddsombudet är alltid en möjlig väg.</p><a class="kalla" href="#arbetsmiljoverket-2023">Källa: Arbetsmiljöverket (2023)</a></div></details>
+<details name="lage-4"><summary>Samlar de kollegor som håller med dig.</summary><div class="utfall"><p class="hander">Nu är det två läger på kontoret.</p><p class="varfor">Att söka allierade är typiskt för steg 4. Sakfrågan sjunker undan.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-3">Föregående</button><button type="button" class="btn-primary" data-till="lage-5">Fyra saker att ta med</button></p></div>
+<div class="lage slut" id="lage-5" hidden><div><h3 tabindex="-1">Fyra saker att ta med</h3><ul class="ta-med"><li>Fråga om det gäller saken eller personen.</li><li>Känn igen trösklarna tidigt, och vänta inte.</li><li>Bekräfta innan du invänder.</li><li>Bestäm i lugnt läge hur ni hanterar oenighet, och vart man vänder sig.</li></ul><p class="karta">Trappan är en karta, inte en diagnos. <a href="#bildspel" class="inline-link">Hämta bildspelet</a></p></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-4">Föregående</button><button type="button" class="btn-primary" data-till="lage-1" data-borja-om>Börja om</button></p></div>
+  </section>
+
+  <div class="hamta" id="bildspel">
     <p class="eyebrow">Föredraget</p>
     <p><a href="konfliktkompetens.pptx" download>Ladda ner bildspelet</a></p>
     <p>PowerPoint, 277&nbsp;kB. 37 bilder, varav sju dolda extrabilder. Talarstöd och fullständiga källhänvisningar ligger i anteckningsfältet.</p>
   </div>
 
+  <section id="kallor" class="kallsektion" aria-labelledby="kallor-rubrik">
+  <h2 id="kallor-rubrik">Källorna</h2>
+  <p>Ursprungsordningen är läsordningen. Klicka på en kolumnrubrik för att sortera, en gång till för att vända. Kopieringsknappen tar med kursiven till Word.</p>
+  <ul class="forklaring"><li><span class="grupp grupp-a">A</span> Läs hela</li><li><span class="grupp grupp-b">B</span> Abstract plus ett ställe</li><li><span class="grupp grupp-c">C</span> Bara abstract</li><li><span class="grupp grupp-d">D</span> Hoppa över</li></ul>
   <p class="allt"><button type="button" id="alla" class="btn-outline">Kopiera hela referenslistan</button> <span>Alla 42 i bokstavsordning, med kursiv och hängande indrag för Word.</span></p>
 
   <div class="tabellram" tabindex="0" role="region" aria-label="Källtabell, går att rulla i sidled">
@@ -209,6 +271,7 @@
       </tbody>
     </table>
   </div>
+  </section>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 
   <div class="fot">
@@ -219,6 +282,6 @@
 </div>
 </main>
 
-<script src="app.js?v=b118a74e"></script>
+<script src="app.js?v=1c971196"></script>
 </body>
 </html>

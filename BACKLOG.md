@@ -75,6 +75,18 @@
 - [ ] `[P3]` **Patriks val, 2026-12-23, omgång 4:** sorterar man när man har rullat ner i tabellen står rullningen kvar, så man ser mitten av den nya ordningen och inte toppen. Ska tabellen hoppa till första raden vid sortering?
 - [ ] `[P3]` Filter per grupp (A till D) om tabellen börjar användas mer än som referens. Sortering på gruppkolumnen räcker i dag.
 
+## Övningen
+
+- [x] `[P2]` **Byggd 2026-12-29:** övningen "Vad gör du?" överst på sidan, text i `ovning.json`. Svaren är `<details>` med samma `name`, så webbläsaren håller ett öppet i taget. Utan skript syns alla lägen. Kontrollerat: `check_page.js` vid 320, 393 och 1280 px (öppna, byta svar, tangentbord och fokus, källänk efter sortering, tryckytor 44 px, tvingade färger, utskrift, utan skript). Testet fäller på den gamla sidan och när svarens `name`, fokusflytten eller utskriftsregeln tas bort. axe-core 0 fel vid 393 och 1280 px. Öppna svar, källänk och nästa läge prövade även i WebKit och Firefox. Påståendena om Glasls trappa lästa i Jordans PDF (s. 3 till 7), utom "mycket svårt att backa", som följer bild 14; övriga påståenden jämförda med bildspelets bilder och anteckningar, inte med artiklarna.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** är tonen i replikerna rätt, och ligger Kim och kursprogrammet för nära en verklig arbetsplats? Texten byts i `ovning.json`.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** ska övningen ligga före nedladdningen, som nu, eller efter? Hopplänkarna under ingressen går till bildspelet och källorna.
+- [ ] `[P3]` `needs-triage` Hela trappan att klicka i: alla nio steg med tröskel och råd. Mer uppslagsverk än övning, och de fyra första stegen finns redan i övningen.
+- [ ] `[P3]` `needs-triage` Skriv om ett hårt svar och jämför med Yeomans fyra grepp. Sidan kan inte bedöma fri text, besökaren får jämföra själv.
+- [ ] `[P3]` `needs-triage` Arbetsbladet med nio områden (grönt eller rött) att fylla i på sidan och skriva ut. För grupper, tar 15 till 20 minuter.
+- [ ] `[P3]` `needs-triage` Kort i stället för tabell i mobil, där APA-kolumnen ligger långt åt höger.
+
+Gruppfiltret A till D, som också föreslogs, står redan under Sidan.
+
 ## Granskning 2026-10-06
 
 Fynd från den automatiska sviten (aifabriken `tools/audit-suite.ts`: headers, npm audit, secrets, Actions, markup, axe). Mätvärdena står som `(automated)`-rader under `## Audits` i CONTEXT.md.

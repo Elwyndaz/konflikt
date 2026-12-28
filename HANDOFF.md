@@ -4,12 +4,12 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-23
+reviewedAt: 2026-12-29
 ---
 
 # HANDOFF
 
-Bildspelet ligger sedan 2026-09-21 i repot som `konfliktkompetens.pptx`, med en nedladdningsruta överst på sidan. Filstorleken står i klartext i `template.html`: byts filen ut måste siffran följa med. Beslutet att publicera hela filen, talarstöd och allt, står i `CONTEXT.md`.
+Bildspelet ligger sedan 2026-09-21 i repot som `konfliktkompetens.pptx`, med en nedladdningsruta på sidan. Filstorleken står i klartext i `template.html`: byts filen ut måste siffran följa med. Beslutet att publicera hela filen, talarstöd och allt, står i `CONTEXT.md`.
 
 Sidan byggdes och publicerades 2026-09-18, och abstracten hämtades samma dag. Citeringarna hämtas om med `refresh.py`, som skriver datumet till `CHECKED` i `build.py` (senast 2026-12-03).
 
@@ -172,3 +172,9 @@ Granskat: `app.js`, `build.py`, `template.html`, `404.html`, `check_page.js`, `s
 Körd efter omgång 5. Sidan använd som deltagare i tre webbläsarmotorer. Ett fel rättat: misslyckad kopiering syns nu för alla, inte bara skärmläsare. Nytt test: `check_refresh.py`. Detaljer i `BACKLOG.md` under Sidan, med en ny fråga till Patrik om rullningen vid sortering.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Ingen fristående granskning av diffen: sessionen kunde inte starta en egen agent. `refresh.py` är inte kört mot riktiga Crossref, det hade ändrat citeringarna. Inte prövat: riktig iPhone, riktig skärmläsare.
+
+## Övningen "Vad gör du?" 2026-12-29, grenen `forska/2026-12-29` (klar)
+
+Ny övning överst på sidan, se `CONTEXT.md` och `BACKLOG.md` under Övningen. `sources.json` och bildspelet är orörda. Val som gjordes: läsanvisningen om sortering och kopiering flyttades från ingressen till en egen rubrik, Källorna, ovanför tabellen, eftersom övningen nu ligger emellan. Bokstavsförklaringen A till D flyttades med. `og.png` är omtagen.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Inte prövat: riktig iPhone, riktig skärmläsare. Öppet för Patrik: ton och placering.

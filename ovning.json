@@ -1,0 +1,118 @@
+{
+  "lagen": [
+    {
+      "steg": 1,
+      "namn": "Hårdnande ståndpunkter",
+      "troskel": "knep i stället för argument",
+      "situation": "Du vill ha färre kurser i höst, Kim vill ha fler. På mötet säger Kim: ”Så du vill alltså lägga ner verksamheten?”",
+      "fraga": "Vad svarar du?",
+      "svar": [
+        {
+          "svar": "”Nej, det har jag inte sagt. Det går inte, eftersom vi är för få.”",
+          "hander": "Kim räknar upp varför du har fel.",
+          "varfor": "Du har kanske rätt i sak, men svar med många ”nej”, ”inte” och ”eftersom” uppfattades som mindre mottagliga i studien.",
+          "kalla": "yeomans-2020"
+        },
+        {
+          "svar": "”Jag förstår att du är rädd om utbudet, och det är jag också. Jag tror att vi är för få för alla kurser. Ska vi titta på vilka som betyder mest?”",
+          "hander": "Kim säger: ”Okej, visa hur du tänker.”",
+          "varfor": "Du bekräftar, börjar i det ni är överens om och tonar ner tvärsäkerheten. Budskapet i sak är detsamma.",
+          "kalla": "yeomans-2020"
+        },
+        {
+          "svar": "”Chefen tycker som jag, så det är ingen idé att diskutera.”",
+          "hander": "Kim tystnar och går till chefen efter mötet.",
+          "varfor": "Att hänvisa till en auktoritet i stället för sakskäl är ett av knepen som för konflikten mot steg 2.",
+          "kalla": "jordan-ua"
+        }
+      ]
+    },
+    {
+      "steg": 2,
+      "namn": "Polarisering och debatt",
+      "troskel": "fullbordat faktum",
+      "situation": "Två veckor senare är ni fortfarande oense. Programmet ska till tryck på fredag, och Kim svarar inte på ditt mejl.",
+      "fraga": "Vad gör du?",
+      "svar": [
+        {
+          "svar": "Skickar din version till tryck och berättar efteråt.",
+          "hander": "Kim ser programmet först när det är tryckt.",
+          "varfor": "Att handla utan att fråga ställer den andre inför fullbordat faktum. Då har handling ersatt samtal.",
+          "kalla": "jordan-ua"
+        },
+        {
+          "svar": "Låter det bero och hoppas att det löser sig.",
+          "hander": "Fredagen kommer, inget är bestämt och du sover dåligt.",
+          "varfor": "Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, genom att undvika eller ge efter. Studien visar samband, inte orsak.",
+          "kalla": "dijkstra-2009"
+        },
+        {
+          "svar": "Går till Kim: ”Vi behöver bestämma oss före fredag. Vad är viktigast för dig att få med?”",
+          "hander": "Kim nämner två kurser. De andra kan vänta.",
+          "varfor": "Du frågar vad Kim vill och tänker. I ett förhandlingsexperiment nådde 76 % av paren en uppgörelse när den ena tog den andras perspektiv, mot 39 % utan.",
+          "kalla": "galinsky-2008"
+        }
+      ]
+    },
+    {
+      "steg": 3,
+      "namn": "Handling i stället för ord",
+      "troskel": "förtäckta personangrepp",
+      "situation": "Vid fikat säger Kim med ett leende: ”Fråga inte mig, det är ju du som bestämmer allt här.” De andra skrattar.",
+      "fraga": "Vad gör du?",
+      "svar": [
+        {
+          "svar": "Pratar med Kim i enrum: ”Jag blev ledsen vid fikat. Hur ser du på det som har hänt med kursprogrammet?”",
+          "hander": "Kim säger: ”Jag kände mig överkörd.”",
+          "varfor": "Att först gå till personen det gäller, och sedan till chefen om det inte hjälper, är en spelregel som forskarna nämner som exempel.",
+          "kalla": "oneill-mclarnon-2018"
+        },
+        {
+          "svar": "Svarar i samma ton: ”Någon måste ju göra jobbet.”",
+          "hander": "Fler skrattar. Kim reser sig och går.",
+          "varfor": "Ironi och antydningar går att förneka men kränker ändå. Enligt Glasls trappa börjar den andre då planera sin hämnd.",
+          "kalla": "jordan-ua"
+        },
+        {
+          "svar": "Tar upp det på personalmötet, så att alla får säga vad de tycker.",
+          "hander": "Kollegorna börjar välja sida.",
+          "varfor": "När det har blivit personligt kan det förvärra konflikten att ventilera öppet i gruppen.",
+          "kalla": "jehn-bendersky-2003"
+        }
+      ]
+    },
+    {
+      "steg": 4,
+      "namn": "Värnad image och koalitioner",
+      "troskel": "offentlig kränkning",
+      "situation": "Kim har mejlat hela kontoret att du ”alltid mörkar” och inte går att lita på. Du har redan försökt prata med Kim två gånger.",
+      "fraga": "Vad gör du?",
+      "svar": [
+        {
+          "svar": "Svarar alla med din version.",
+          "hander": "Tråden växer hela eftermiddagen.",
+          "varfor": "När någons anseende kränks inför andra går konflikten mot steg 5, och därifrån är det mycket svårt att backa.",
+          "kalla": "jordan-ua"
+        },
+        {
+          "svar": "Berättar för närmaste chef vad som har hänt och ber om hjälp.",
+          "hander": "Chefen pratar med er var för sig och säger att sådana mejl ska upphöra.",
+          "varfor": "Det är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling: närmaste chef när ni inte har rett ut det själva, högre chef om det inte går att gå till den närmaste. Skyddsombudet är alltid en möjlig väg.",
+          "kalla": "arbetsmiljoverket-2023"
+        },
+        {
+          "svar": "Samlar de kollegor som håller med dig.",
+          "hander": "Nu är det två läger på kontoret.",
+          "varfor": "Att söka allierade är typiskt för steg 4. Sakfrågan sjunker undan.",
+          "kalla": "jordan-ua"
+        }
+      ]
+    }
+  ],
+  "slut": [
+    "Fråga om det gäller saken eller personen.",
+    "Känn igen trösklarna tidigt, och vänta inte.",
+    "Bekräfta innan du invänder.",
+    "Bestäm i lugnt läge hur ni hanterar oenighet, och vart man vänder sig."
+  ]
+}
