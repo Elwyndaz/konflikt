@@ -130,12 +130,34 @@ def rad_html(e):
             f'<p class="varfor">{escape(e["varfor"])}</p>{forbered}<a class="kalla" href="#{e["kalla"]}">Källa: {escape(ids[e["kalla"]])}</a>{lank}</div>')
 
 
-def hettar_html(o, kallor):
-    """"Om det hettar till": visas i sektionen med källor och i den stora vyn utan."""
+def hettar_html(o):
+    """"Om det hettar till": minneslappen i den stora vyn."""
     return ('<h3>Om det hettar till</h3><ul class="hettar">' + "".join(
-        f'<li><p class="hander"><span class="nar">{escape(h["nar"])}:</span> {escape(h["replik"])}</p>'
-        + (f'<a class="kalla" href="#{h["kalla"]}">Källa: {escape(ids[h["kalla"]])}</a>' if kallor else "") + "</li>"
+        f'<li><p class="hander"><span class="nar">{escape(h["nar"])}:</span> {escape(h["replik"])}</p></li>'
         for h in o["hettar"]) + "</ul>")
+
+
+def svar_html(grupp, svar):
+    """Svaren är <details> med samma name: webbläsaren stänger det förra när nästa öppnas."""
+    return '<div class="svar">' + "\n".join(
+        f'<details name="{escape(grupp)}"><summary>{escape(s["svar"])}</summary><div class="utfall"><p class="hander">{escape(s["hander"])}</p>'
+        f'<p class="varfor">{escape(s["varfor"])}</p><a class="kalla" href="#{s["kalla"]}">Källa: {escape(ids[s["kalla"]])}</a></div></details>'
+        for s in svar) + "</div>"
+
+
+def ova_html(o):
+    """"Öva på svaret": den andras reaktion på besökarens egen öppning. Alla reaktioner ligger färdiga i HTML:en, app.js visar en i taget."""
+    sist = o["falt"][-1]
+    knappar = "".join(f'<button type="button" class="btn-outline" data-reaktion="reaktion-{escape(r["id"])}" aria-pressed="{"false" if i else "true"}">{escape(r["knapp"])}</button>'
+                      for i, r in enumerate(o["ova"]["reaktioner"]))
+    reaktioner = "\n".join(
+        f'<div class="reaktion" id="reaktion-{escape(r["id"])}"{" hidden" if i else ""}><p class="namn">{escape(r["knapp"])}</p>'
+        f'<p class="hander"><span class="nar">Den andra:</span> {escape(r["hander"])}</p><p class="fraga">Hur svarar du?</p>{svar_html("ova-" + r["id"], r["svar"])}</div>'
+        for i, r in enumerate(o["ova"]["reaktioner"]))
+    return (f'<div id="ova"><h3>Öva på svaret</h3><p class="varfor">{escape(o["ova"]["inledning"])}</p>'
+            f'<p class="ova-du"><span class="nar">Du: <span class="exempel">Exempel</span></span>”<span id="ova-du">{escape(sist["start"])} {escape(sist["exempel"])}. {escape(o["fraga"])}</span>”</p>'
+            f'<div class="reaktioner" role="group" aria-label="Den andras reaktion">{knappar}</div>\n{reaktioner}'
+            '<p class="varfor">Reaktionerna och replikerna är påhittade. Greppen kommer ur källorna.</p></div>')
 
 
 def oppning_html(o):
@@ -154,27 +176,23 @@ def oppning_html(o):
             '<p class="forbered-knappar"><button type="button" class="btn-primary" id="visa-stort">Visa stort</button>'
             '<button type="button" class="btn-outline" id="kopiera-oppning">Kopiera</button>'
             '<button type="reset" form="oppning-form" class="btn-outline">Börja om</button></p>'
-            f'{hettar_html(o, True)}<p class="varfor">Replikerna är våra egna exempel, greppen kommer ur källorna.</p>'
+            f'{ova_html(o)}'
             f'<h3>Varför så här?</h3><p class="varfor">{escape(o["varfor"])}</p>'
             f'<a class="kalla" href="#{o["kalla"]}">Källa: {escape(ids[o["kalla"]])}</a></div></div>\n'
             f'<dialog id="stor" aria-labelledby="stor-rubrik"><div class="stor-inne"><h3 id="stor-rubrik" tabindex="-1">{rubrik}</h3>'
-            f'<div class="oppning-text">{text}</div>{hettar_html(o, False)}</div>'
+            f'<div class="oppning-text">{text}</div>{hettar_html(o)}</div>'
             '<form method="dialog"><button class="btn-primary">Stäng</button></form></dialog>')
 
 
 def lage_html(i, l):
-    """Ett läge i övningen. Svaren är <details> med samma name: webbläsaren stänger det förra när nästa öppnas."""
-    svar = "\n".join(
-        f'<details name="lage-{i}"><summary>{escape(s["svar"])}</summary><div class="utfall"><p class="hander">{escape(s["hander"])}</p>'
-        f'<p class="varfor">{escape(s["varfor"])}</p><a class="kalla" href="#{s["kalla"]}">Källa: {escape(ids[s["kalla"]])}</a></div></details>'
-        for s in l["svar"])
+    """Ett läge i övningen."""
     bakat = f'<button type="button" class="btn-outline" data-till="lage-{i - 1}">Föregående</button>' if i > 1 else ""
     framat = f'<button type="button" class="btn-primary" data-till="lage-{i + 1}">{"Nästa läge" if i < 4 else "Fyra saker att ta med"}</button>'
     return (f'<div class="lage" id="lage-{i}"{" hidden" if i > 1 else ""}><div><h3 tabindex="-1">Läge {i} av 4</h3>'
             f'{trappa_html(l["steg"])}'
             f'<p class="steg"><b>Steg {l["steg"]} av 9: {escape(l["namn"])}</b><br>Tröskeln till steg {l["steg"] + 1}: {escape(l["troskel"])}</p>'
             f'<p class="situation">{escape(l["situation"])}</p><p class="fraga">{escape(l["fraga"])}</p></div>'
-            f'<div class="svar">{svar}</div><p class="lage-nav">{bakat}{framat}</p></div>')
+            f'{svar_html(f"lage-{i}", l["svar"])}<p class="lage-nav">{bakat}{framat}</p></div>')
 
 
 ovn = json.loads((ROOT / "ovning.json").read_text(encoding="utf-8"))
@@ -184,7 +202,9 @@ assert [e["steg"] for e in ovn["egen"]] == [1, 2, 3, 4, 5, 6], "ovning.json: ege
 assert all(e["lank"]["url"].startswith("https://") for e in ovn["egen"] if "lank" in e), "ovning.json: länk utan https"
 opp = ovn["oppning"]
 assert len(opp["falt"]) == 4 and all(f["start"].strip() and f["exempel"].strip() for f in opp["falt"]), "ovning.json: oppning ska ha 4 fält med start och exempel"
-okand = {s["kalla"] for l in ovn["lagen"] for s in l["svar"]} | {e["kalla"] for e in ovn["egen"] + opp["hettar"] + [opp]}
+reaktioner = opp["ova"]["reaktioner"]
+assert len({r["id"] for r in reaktioner}) == 3 == len(reaktioner) and all(len(r["svar"]) == 3 for r in reaktioner), "ovning.json: ova ska ha 3 reaktioner med egna id och 3 svar"
+okand = {s["kalla"] for l in ovn["lagen"] + reaktioner for s in l["svar"]} | {e["kalla"] for e in ovn["egen"] + opp["hettar"] + [opp]}
 okand -= ids.keys()
 assert not okand, f"ovning.json: källan finns inte i tabellen: {okand}"
 ovning = "\n".join(lage_html(i, l) for i, l in enumerate(ovn["lagen"], 1)) + (

@@ -120,8 +120,20 @@
 .forbered-knappar{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 34px}
 .hettar{list-style:none;margin-top:10px;border-top:1px solid var(--linje)}
 .hettar li{padding:12px 0 2px;border-bottom:1px solid var(--linje)}
-.hettar .nar{display:block;font:400 14px/1.5 var(--sans);color:var(--brod)}
-.hettar+.varfor{margin-bottom:30px}
+.nar{display:block;font:400 14px/1.5 var(--sans);color:var(--brod)}
+/* Öva på svaret: samma svarsrader som i övningen, under besökarens egen mening. */
+#ova{margin-bottom:34px}
+.ova-du{margin-top:16px;font-family:var(--serif);font-size:21px;line-height:1.35}
+.reaktioner{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:18px 0}
+.reaktioner button{padding-inline:4px}
+.reaktioner [aria-pressed=true]{color:var(--papper);background:var(--black)}
+/* Sajtens svarta hovring såg ut som ett val. */
+@media(hover:hover){.reaktioner [aria-pressed=false]:hover{color:var(--accent);background:transparent}}
+@media(forced-colors:active){.reaktioner [aria-pressed=true]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
+.ova-du .nar{margin-bottom:6px}
+.reaktion .fraga{margin:14px 0 10px}
+.reaktion~.varfor{margin-top:14px}
+.reaktion .namn{display:none}
 /* Stora vyn: läses i korridoren, på armlängds avstånd. Rullar i sig själv, Stäng ligger alltid kvar längst ner. */
 #stor{width:100%;height:100%;max-width:none;max-height:none;border:0;color:var(--black);background:var(--papper);overflow-y:auto;overscroll-behavior:contain}
 #stor[open]{display:flex;flex-direction:column}
@@ -237,7 +249,7 @@
 @media print{#status.fel{display:none}}
 </style>
 <!-- Utan skript: exemplet på en öppning, alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}#oppning-form,.forbered-knappar,#oppning .inledning{display:none}</style></noscript>
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}#oppning-form,.forbered-knappar,#oppning .inledning,.ova-du,.reaktioner{display:none}.reaktion[hidden],.reaktion .namn{display:block}.reaktion{margin-top:22px}</style></noscript>
 </head>
 <body>
 
@@ -253,12 +265,12 @@
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; {{checked}}</p>
     <h1>Källor och läsordning</h1>
     <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet, hjälp att öppna ett svårt samtal och en kort övning där du prövar dig själv.</p>
-    <p class="hopp"><a href="#oppning" class="inline-link">Förbered ett samtal</a> <a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
+    <p class="hopp"><a href="#oppning" class="inline-link">Förbered ett samtal</a> <a href="#ova" class="inline-link">Öva på svaret</a> <a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
 
   <section id="oppning" class="ovning" aria-labelledby="oppning-rubrik">
     <h2 id="oppning-rubrik">Tio minuter före samtalet</h2>
-    <p class="inledning">Skriv klart fyra meningar så får du en öppning att säga. Inget sparas eller skickas.</p>
+    <p class="inledning">Skriv klart fyra meningar så får du en öppning att säga, och öva sedan på vad den andra kan svara. Inget sparas eller skickas.</p>
     <p class="trygg">Har det kommit hot, eller har någon hängts ut inför andra? Ta hjälp först: vänd dig till närmaste chef, högre chef eller skyddsombudet. Vid akut fara, ring 112.</p>
 {{oppning}}
   </section>

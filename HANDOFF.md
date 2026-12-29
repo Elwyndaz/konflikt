@@ -208,3 +208,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Fem fel rättade: "Ta hjälp först" ledde till ett tomt formulär, långa meningar klipptes, tidigt skriven text tappades, och två fel i hur meningarna fogas ihop. Detaljer i `BACKLOG.md` under Tio minuter före samtalet. `og.png` är omtagen.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, rättningarna även prövade i WebKit och Firefox vid 320, 393 och 1280 px. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare.
+
+## Öva på svaret 2026-12-29, grenen `forska10/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Ny del under öppningen, se `CONTEXT.md` och `BACKLOG.md` under Tio minuter före samtalet. `sources.json` och bildspelet är orörda, `og.png` är omtagen. Val som gjordes: den andras replik har märkningen "Den andra:" och svaren frågan "Hur svarar du?", annars syntes inte vem som sa vad. Svarsraderna i övningen och här byggs av samma funktion, `svar_html` i `build.py`.
+
+Verifierat: `build.py` PASS (42 rader) och AssertionError vid okänd källa, `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, den nya delen PASS i WebKit och Firefox, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: tonen i replikerna, och om "Om det hettar till" ska tillbaka på sidan.

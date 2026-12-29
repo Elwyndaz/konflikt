@@ -21,7 +21,7 @@ const FILES = {
 
 (async () => {
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage();
   const errors = [];
@@ -308,7 +308,7 @@ const FILES = {
   else {
     for (const width of [320, 393, 1280]) {
       const o = await prov({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
-      expect(`övningen vid ${width}px: synligt från start`, `${await synliga(o)} ${await o.locator('.svar summary:visible').count()} svar`, 'lage-1 3 svar');
+      expect(`övningen vid ${width}px: synligt från start`, `${await synliga(o)} ${await o.locator('#ovning .svar summary:visible').count()} svar`, 'lage-1 3 svar');
       // Musklick: konsekvens, varför och källa visas, och nästa svar stänger det förra.
       const svar = o.locator('#lage-1 details');
       await svar.nth(0).locator('summary').click();
@@ -467,7 +467,7 @@ const FILES = {
         expect(`${satt} stänger och fokus går tillbaka vid ${width}px`, await d.evaluate(() => `${/** @type {HTMLDialogElement} */ (document.getElementById('stor')).open} ${document.activeElement?.id}`), 'false visa-stort');
       }
       expect(`sidrullning med fulla fält vid ${width}px`, await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-      expect(`för små ytor i öppningen vid ${width}px`, await d.locator('#oppning button:visible, #oppning textarea, #oppning a').evaluateAll((/** @type {HTMLElement[]} */ l) =>
+      expect(`för små ytor i öppningen vid ${width}px`, await d.locator('#oppning button:visible, #oppning textarea, #oppning a:visible').evaluateAll((/** @type {HTMLElement[]} */ l) =>
         l.filter((e) => e.getBoundingClientRect().height < 44 || (e.matches('textarea') && parseFloat(getComputedStyle(e).fontSize) < 16)).length), 0);
       await falt.nth(0).press('Enter');
       await d.locator('#oppning').getByRole('button', { name: 'Börja om' }).click();
@@ -498,8 +498,101 @@ const FILES = {
     // Steg 5 och 6: rådet är att ta hjälp, inte att förbereda ett eget samtal.
     expect('råd med länk till öppningen', await page.locator('.rad:has(a[href="#oppning"])').evaluateAll((/** @type {HTMLElement[]} */ l) => l.map((r) => r.dataset.steg).join()), '1,2,3,4');
     const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
-    expect('öppningen utan skript', `${await las(utan, '.forbered')} ${await utan.locator('#oppning textarea:visible, #oppning button:visible, #stor:visible').count()} ${await utan.locator('#oppning .hettar:visible').count()}`, `Exempel: ${exemplet} 0 1`);
+    expect('öppningen utan skript', `${await las(utan, '.forbered')} ${await utan.locator('#oppning textarea:visible, #oppning button:visible, #stor:visible').count()} ${await utan.locator('#oppning .hettar:visible').count()}`, `Exempel: ${exemplet} 0 0`);
     await utan.close();
+  }
+
+  // "Öva på svaret": den andra reagerar på besökarens egen öppning. Tre reaktioner, tre svar i varje, inget märkt som rätt.
+  if (!(await page.locator('#ova').count())) errors.push('öva på svaret saknas på sidan');
+  else {
+    const o = ovn.oppning, r = o.ova.reaktioner;
+    /** Vad besökaren ser: vald knapp, den andras replik och antal öppna svar. */
+    const lage = (/** @type {any} */ sida) => sida.evaluate(() => {
+      const s = /** @type {Element} */ (document.getElementById('ova'));
+      return [[...s.querySelectorAll('[aria-pressed=true]')].map((k) => k.textContent).join('+'),
+        [...s.querySelectorAll('.reaktion')].filter((x) => x.getClientRects().length).map((x) => x.querySelector('.hander')?.textContent).join('+'), s.querySelectorAll('details[open]').length].join(' | ');
+    });
+    const vantat = (/** @type {number} */ i, /** @type {number} */ oppna) => `${r[i].knapp} | Den andra: ${r[i].hander} | ${oppna}`;
+    /** Hela utfallet ska ligga i fönstret, under det klistrade sidhuvudet. */
+    const syns = (/** @type {any} */ svar) => svar.evaluate((/** @type {Element} */ d) => {
+      const q = /** @type {Element} */ (d.querySelector('.utfall')).getBoundingClientRect(), huvud = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      return q.top >= huvud && q.bottom <= innerHeight;
+    });
+    for (const width of [320, 393, 1280]) {
+      const d = await prov({ viewport: { width, height: 852 }, reducedMotion: 'reduce' });
+      const vad = (/** @type {string} */ v) => `öva: ${v} vid ${width}px`;
+      const du = () => d.locator('.ova-du').innerText().then((/** @type {string} */ t) => t.replace(/\s+/g, ' ').trim());
+      const knapp = (/** @type {number} */ i) => d.locator('#ova').getByRole('button', { name: r[i].knapp, exact: true });
+      const svar = (/** @type {number} */ i, /** @type {number} */ j) => d.locator(`#reaktion-${r[i].id} details`).nth(j);
+      await d.locator('.hopp a[href="#ova"]').click();
+      expect(vad('rubriken syns efter hopplänken'), await d.locator('#ova h3').evaluate((/** @type {Element} */ h) => {
+        const q = h.getBoundingClientRect();
+        return q.top >= (document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) && q.bottom <= innerHeight;
+      }), true);
+      const anrop = /** @type {string[]} */ ([]);
+      d.on('request', (/** @type {any} */ q) => anrop.push(q.url()));
+      const exempel = `Du: Exempel ”${o.falt[3].start} ${o.falt[3].exempel}. ${o.fraga}”`;
+      expect(vad('exemplet'), await du(), exempel);
+      expect(vad('från start'), await lage(d), vantat(0, 0));
+      // Den sista egna meningen följer med, som text.
+      const falt = d.locator('#oppning textarea');
+      for (const [i, skrivet] of /** @type {[number, string][]} */ ([[0, 'du är trött'], [2, '<img src=x onerror="window.elak=1">'], [3, 'å'.repeat(150)]])) {
+        await falt.nth(i).fill(skrivet);
+        expect(vad(`egen mening ${i + 1}`), await du(), `Du: ”${o.falt[i].start} ${skrivet}. ${o.fraga}”`);
+        expect(vad('sidrullning'), await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+      expect(vad('uppmärkning körs inte'), await d.evaluate(() => document.querySelectorAll('#ova img').length + Number('elak' in window)), 0);
+      await falt.nth(3).fill('  ');
+      expect(vad('blanksteg i sista fältet'), await du(), `Du: ”${o.falt[2].start} <img src=x onerror="window.elak=1">. ${o.fraga}”`);
+      // Alla nio svar: rätt text, ett öppet i taget, utfallet i fönstret, även när raden ligger längst ner.
+      for (const i of [0, 1, 2]) {
+        const y = () => knapp(i).evaluate((/** @type {Element} */ k) => Math.round(k.getBoundingClientRect().top));
+        await knapp(i).scrollIntoViewIfNeeded();
+        const fore = await y();
+        await knapp(i).click();
+        expect(vad(`${r[i].knapp}`), await lage(d), vantat(i, 0));
+        expect(vad(`${r[i].knapp} ligger kvar under fingret`), await y(), fore);
+        for (const j of [0, 1, 2]) {
+          const s = r[i].svar[j];
+          await svar(i, j).locator('summary').evaluate((/** @type {Element} */ e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 5, behavior: 'instant' }));
+          await svar(i, j).locator('summary').click();
+          await d.waitForTimeout(100);
+          expect(vad(`${r[i].knapp}, svar ${j + 1}`), `${await svar(i, j).locator('.hander').innerText()} ${await svar(i, j).locator('.varfor').innerText()} ${await svar(i, j).locator('.kalla').getAttribute('href')}`, `${s.hander} ${s.varfor} #${s.kalla}`);
+          expect(vad(`${r[i].knapp}, svar ${j + 1} öppet och synligt`), `${await lage(d)} ${await syns(svar(i, j))}`, `${vantat(i, 1)} true`);
+        }
+        expect(vad('ytor under 44 px'), await d.locator('#ova button, #ova summary:visible, #ova .kalla:visible').evaluateAll((/** @type {Element[]} */ l) => l.filter((e) => e.getBoundingClientRect().height < 44).length), 0);
+        expect(vad('sidrullning med svar'), await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+      // Bara tangentbord: Enter och mellanslag byter reaktion utan att fokus flyttar sig, Tab går vidare till svaren.
+      await knapp(1).focus();
+      await d.keyboard.press('Enter');
+      expect(vad('Enter'), await lage(d), vantat(1, 0));
+      await knapp(2).focus();
+      await d.keyboard.press('Space');
+      expect(vad('mellanslag'), `${await lage(d)} ${await d.evaluate(() => document.activeElement?.textContent)}`, `${vantat(2, 0)} ${r[2].knapp}`);
+      await d.keyboard.press('Tab');
+      await d.keyboard.press('Enter');
+      expect(vad('Tab och Enter öppnar första svaret'), `${await lage(d)} ${await svar(2, 0).getAttribute('open')}`, `${vantat(2, 1)} `);
+      expect(vad('anrop och lagring'), `${anrop.join()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' 0');
+      // Källan och tillbaka: samma reaktion och samma svar.
+      await svar(2, 0).locator('.kalla').click();
+      expect(vad('källraden'), await d.evaluate(() => document.querySelector('tr:target')?.id), r[2].svar[0].kalla);
+      await d.goBack();
+      expect(vad('bakåt från källan'), await lage(d), vantat(2, 1));
+      await d.locator('#oppning').getByRole('button', { name: 'Börja om' }).click();
+      await d.waitForTimeout(50);
+      expect(vad('Börja om'), `${await lage(d)} ${await du()}`, `${vantat(0, 0)} ${exempel}`);
+      await d.close();
+    }
+    const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
+    expect('öva utan skript: reaktioner, namn, svar, döda delar', (await Promise.all(['.reaktion', '.reaktion .namn', 'summary', 'button, #ova .ova-du'].map((v) => utan.locator('#ova ' + v).filter({ visible: true }).count()))).join(), '3,3,9,0');
+    await utan.close();
+    const f = await prov({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
+    expect('vald reaktion i tvingade färger', await f.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('#ova button')].map((k) => getComputedStyle(k).backgroundColor);
+      return a !== b;
+    }), true);
+    await f.close();
   }
 
   // "Var står din egen konflikt?": högsta krysset styr trappan, statusraden och rådet.
@@ -651,6 +744,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, övning, egen konflikt, sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, öva på svaret, övning, egen konflikt, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();

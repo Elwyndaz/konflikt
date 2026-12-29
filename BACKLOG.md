@@ -87,7 +87,10 @@
 - [ ] `[P3]` **Kräver en riktig telefon:** prova fälten på iPhone eller Android med tangentbordet uppe.
 - [ ] `[P3]` `needs-triage` Mjuka ordtips medan man skriver: vid "alltid", "aldrig" och "inte", föreslå att nämna ett enda tillfälle i stället. Ta det när öppningen har använts.
 - [ ] `[P3]` `needs-triage` En chefsversion av "Vad gör du?", där man går in mellan två medarbetare i stället för att själv vara part.
-- [ ] `[P3]` `needs-triage` Öva på reaktionen: välj "säger emot", "tystnar" eller "blir arg" och prova ett svar. Kräver mer källbelagt innehåll än en omgång ger.
+- [x] `[P2]` **Byggd 2026-12-29, "Öva på svaret":** under öppningen väljer besökaren hur den andra reagerar (säger emot, blir arg, tystnar), öppnar ett av tre svar och ser vad den andra säger då, varför, och källan. Text i `ovning.json` under `oppning.ova`. Ersätter "Om det hettar till" på sidan, som finns kvar i den stora vyn. Källor: abstracten för Kennedy och Pronin (2008), Itzchakov m.fl. (2017), Kluger m.fl. (2024) och Dijkstra m.fl. (2009) lästa hos OpenAlex; Dijkstra-meningen skrevs om så att den säger det abstractet säger (passiv hantering). Yeomans abstract läst hos Semantic Scholar, men uppgifterna om "nej", "inte" och "eftersom" står inte där utan bygger på bildspelets anteckningar, liksom Jordan. `check_page.js` vid 320, 393 och 1280 px: exemplet, egen mening som text (uppmärkning, 150 tecken), alla nio svar med ett öppet i taget och hela utfallet i fönstret, tangentbord, tryckytor 44 px, källa och bakåt, Börja om, inga anrop och ingen lagring, utan skript, tvingade färger. Testet fäller på den gamla sidan. Samma kontroller PASS i WebKit och Firefox. axe-core 0 fel vid 393 och 1280 px. Okänd källa stoppar bygget.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** läs de tre reaktionerna och nio svaren i "Öva på svaret" högt. Låter det som folk pratar? Texten byts i `ovning.json`.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** "Om det hettar till" syns nu bara i "Visa stort". Ska den tillbaka på sidan också?
+- [ ] `[P3]` `needs-triage` Fyra rutor där man beskriver läget så som den andra skulle göra det, som hjälp med första meningen. Mer att skriva innan man får något ut av det.
 - [ ] `[P3]` `needs-triage` En kort anteckning efteråt (vad vi kom överens om, när vi stämmer av) att kopiera till mejl eller kalender.
 
 ## Övningen
@@ -99,7 +102,8 @@
 - [ ] `[P3]` **Patriks val, 2026-12-29:** är tonen i replikerna rätt, och ligger Kim och kursprogrammet för nära en verklig arbetsplats? Texten byts i `ovning.json`.
 - [ ] `[P3]` **Patriks val, 2026-12-29:** ska övningen ligga före nedladdningen, som nu, eller efter? Hopplänkarna under ingressen går till bildspelet och källorna.
 - [ ] `[P3]` `needs-triage` Hela trappan att klicka i: alla nio steg med tröskel och råd. Mer uppslagsverk än övning, och de fyra första stegen finns redan i övningen.
-- [ ] `[P3]` `needs-triage` Skriv om ett hårt svar och jämför med Yeomans fyra grepp. Sidan kan inte bedöma fri text, besökaren får jämföra själv.
+- [ ] `[P3]` `needs-triage` Skriv om ett hårt svar och jämför med Yeomans fyra grepp. Sidan kan inte bedöma fri text, besökaren får jämföra själv. Kan också bli ett fritt fält i "Öva på svaret" (2026-12-29), när den har använts.
+- [ ] `[P3]` `needs-triage` Olika slut i "Vad gör du?" beroende på vilka svar man valde på vägen. I dag är slutet detsamma för alla.
 - [ ] `[P3]` `needs-triage` Arbetsbladet med nio områden (grönt eller rött) att fylla i på sidan och skriva ut. För grupper, tar 15 till 20 minuter.
 - [ ] `[P3]` `needs-triage` Kort i stället för tabell i mobil, där APA-kolumnen ligger långt åt höger.
 

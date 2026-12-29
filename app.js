@@ -120,6 +120,7 @@ const oppningForm = /** @type {HTMLFormElement} */ (document.getElementById('opp
 const oppningText = /** @type {HTMLElement} */ (document.getElementById('oppning-text'));
 const exempel = [...oppningText.children];
 const slutfraga = exempel[exempel.length - 1];
+const duSager = /** @type {HTMLElement} */ (document.getElementById('ova-du'));
 
 /**
  * Det besökaren skrev, färdigt att sätta efter meningens start.
@@ -146,6 +147,7 @@ const visaOppning = () => {
     return [p];
   });
   oppningText.replaceChildren(...(egna.length ? [...egna, slutfraga] : exempel));
+  duSager.textContent = [...oppningText.children].slice(-2).map((p) => p.textContent).join(' ');
   for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.exempel'))) e.hidden = egna.length > 0;
 };
 oppningForm.addEventListener('input', visaOppning);
@@ -169,6 +171,18 @@ kopieraOppning.addEventListener('click', async () => {
   kopieraOppning.textContent = ok ? 'Kopierat' : 'Kunde inte kopiera';
   setTimeout(() => { kopieraOppning.textContent = 'Kopiera'; }, 2500);
 });
+
+// Öva på svaret: en reaktion i taget. Svaren öppnas och stängs av webbläsaren själv, som i övningen.
+const ova = /** @type {HTMLElement} */ (document.getElementById('ova'));
+const reaktionsknappar = /** @type {NodeListOf<HTMLElement>} */ (ova.querySelectorAll('[data-reaktion]'));
+/** @param {HTMLElement} vald */
+const visaReaktion = (vald) => {
+  for (const d of ova.querySelectorAll('details')) d.open = false;
+  for (const k of reaktionsknappar) k.setAttribute('aria-pressed', String(k === vald));
+  for (const r of /** @type {NodeListOf<HTMLElement>} */ (ova.querySelectorAll('.reaktion'))) r.hidden = r.id !== vald.dataset.reaktion;
+};
+for (const k of reaktionsknappar) k.addEventListener('click', () => visaReaktion(k));
+oppningForm.addEventListener('reset', () => visaReaktion(reaktionsknappar[0]));
 
 // Övningen: visa ett läge i taget. Svaren öppnas och stängs av webbläsaren själv (details med samma name).
 const ovning = /** @type {HTMLElement} */ (document.getElementById('ovning'));
@@ -205,7 +219,7 @@ kryssform.addEventListener('submit', (e) => e.preventDefault()); // Enter i en r
 
 // Utfallet ska synas direkt: svaret ovanför stängs och drar sidan uppåt, och längst ner öppnas utfallet under kanten.
 // toggle bubblar inte, därför fångas den på vägen ner.
-ovning.addEventListener('toggle', (e) => {
+for (const del of [ova, ovning]) del.addEventListener('toggle', (e) => {
   const svar = /** @type {HTMLDetailsElement} */ (e.target);
   if (svar.open) svar.scrollIntoView({ block: 'nearest' });
 }, true);

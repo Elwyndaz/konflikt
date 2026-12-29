@@ -199,6 +199,86 @@
         "kalla": "galinsky-2008"
       }
     ],
+    "ova": {
+      "inledning": "Den andra svarar sällan som du har tänkt. Välj en reaktion och prova vad du säger då.",
+      "reaktioner": [
+        {
+          "id": "sager-emot",
+          "knapp": "Säger emot",
+          "hander": "”Så är det inte alls.”",
+          "svar": [
+            {
+              "svar": "”Jo, det är det. Vi kan inte ha det så här, eftersom det drabbar alla.”",
+              "hander": "”Du har ju redan bestämt dig.”",
+              "varfor": "Svar med många ”nej”, ”inte” och ”eftersom” uppfattades som mindre mottagliga i studien, även när de stämmer i sak.",
+              "kalla": "yeomans-2020"
+            },
+            {
+              "svar": "”Berätta hur du ser på det. Jag kan ha missat något.”",
+              "hander": "”Det är ingen som har frågat mig om det förut.”",
+              "varfor": "Du visar att du vill höra och tonar ner tvärsäkerheten. De som använde sådana grepp bedömdes som mer önskvärda att samarbeta med.",
+              "kalla": "yeomans-2020"
+            },
+            {
+              "svar": "”Du säger bara så för att slippa.”",
+              "hander": "”Då är det ingen idé att vi pratar.”",
+              "varfor": "Du svarar på ett motiv som du har gissat. I experiment svarade människor hårdare när de såg den andra som partisk, och uppfattades då själva som mer partiska.",
+              "kalla": "kennedy-pronin-2008"
+            }
+          ]
+        },
+        {
+          "id": "blir-arg",
+          "knapp": "Blir arg",
+          "hander": "”Så nu är allt mitt fel?”",
+          "svar": [
+            {
+              "svar": "”Jag hör att du är arg. Vad är det jag inte har sett?”",
+              "hander": "”Att jag har sagt till om det här i flera månader.”",
+              "varfor": "Den andra är fortfarande arg, men berättar. I fyra laboratorieexperiment minskade försvaret hos den som talade när lyssnaren var inkännande och inte dömde.",
+              "kalla": "itzchakov-2017"
+            },
+            {
+              "svar": "”Nej, men det är inte jag som har ställt till det.”",
+              "hander": "”Nej, det är ju aldrig du.”",
+              "varfor": "Nu handlar det om skuld. Svar med många ”nej” och ”inte” uppfattades som mindre mottagliga i studien.",
+              "kalla": "yeomans-2020"
+            },
+            {
+              "svar": "”Glöm det. Vi tar det en annan gång.”",
+              "hander": "Den andra går. Det du ville ta upp finns kvar.",
+              "varfor": "En paus kan vara klok om ni bestämmer när ni fortsätter. Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, till exempel genom att undvika den. Studien visar samband, inte orsak.",
+              "kalla": "dijkstra-2009"
+            }
+          ]
+        },
+        {
+          "id": "tystnar",
+          "knapp": "Tystnar",
+          "hander": "Tittar ner i bordet och säger inget.",
+          "svar": [
+            {
+              "svar": "Fyller tystnaden med fler argument.",
+              "hander": "”Mm.”",
+              "varfor": "Den andra får mer att försvara sig mot och ingen plats att svara. Förklaringar med ”eftersom” och ”därför” uppfattades som mindre mottagliga i studien.",
+              "kalla": "yeomans-2020"
+            },
+            {
+              "svar": "”Du behöver inte svara på en gång. Vad tänker du?” Sedan väntar du.",
+              "hander": "Efter en stund: ”Jag vet inte riktigt var jag ska börja.”",
+              "varfor": "Att känna sig lyssnad på hänger tydligt ihop med en bättre arbetsrelation, enligt en metaanalys. Den visar samband, inte orsak.",
+              "kalla": "kluger-2024"
+            },
+            {
+              "svar": "”Då bestämmer jag.”",
+              "hander": "”Gör som du vill.”",
+              "varfor": "Att handla utan att fråga ställer den andra inför fullbordat faktum. Då har handling ersatt samtal.",
+              "kalla": "jordan-ua"
+            }
+          ]
+        }
+      ]
+    },
     "varfor": "I en studie bedömde 253 studenter öppningsrepliker i påhittade konflikter. De trodde att risken för försvar var minst när repliken tog med både den andras perspektiv och det egna, i jag-form. Det är bedömningar av skrivna repliker, inte verkliga samtal, och de fyra meningarna är vår egen omsättning.",
     "kalla": "rogers-2018"
   },
