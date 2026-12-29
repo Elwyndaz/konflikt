@@ -143,7 +143,7 @@ def oppning_html(o):
     falt = "\n".join(
         f'<div class="mening"><label for="mening-{i}">{escape(f["start"])} …</label><p id="hjalp-{i}">{escape(f["hjalp"])}</p>'
         # spellcheck av: webbläsarens utökade stavningskontroll kan skicka texten till en server, och den kan gälla en namngiven medarbetare.
-        f'<textarea id="mening-{i}" rows="2" maxlength="140" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="hjalp-{i}" '
+        f'<textarea id="mening-{i}" rows="2" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="hjalp-{i}" '
         f'data-start="{escape(f["start"])}" placeholder="{escape(f["exempel"])}"></textarea></div>'
         for i, f in enumerate(o["falt"], 1))
     text = "".join(f'<p>{escape(f["start"])} {escape(f["exempel"])}.</p>' for f in o["falt"]) + f'<p>{escape(o["fraga"])}</p>'

@@ -128,10 +128,14 @@ const slutfraga = exempel[exempel.length - 1];
  */
 const stada = (skrivet, start) => {
   // Hela starten eller slutet av den skrivs lätt en gång till: "Jag förstår att", "förstår att", "att".
-  const upprepat = start.split(' ').map((_, i, ord) => ord.slice(i).join(' ')).join('|');
+  // Även med egen ordföljd: "Det betyder att".
+  const upprepat = [start, start.replace('betyder det', 'det betyder')]
+    .flatMap((s) => s.split(' ').map((_, i, ord) => ord.slice(i).join(' '))).join('|');
   return skrivet.replace(/\s+/g, ' ').trim()
     .replace(new RegExp(`^(?:${upprepat}|att)(?=[ .…]|$)`, 'i'), '')
-    .replace(/^[ .…]+|[ .…!?,;:]+$/g, '');
+    .replace(/^[ .…]+|[ .…!?,;:]+$/g, '')
+    // Mitt i meningen nu. Inte "De": det kan vara ett efternamn, De Geer.
+    .replace(/^(?:Jag|Du|Vi|Ni|Han|Hon|Hen|Det|Den|Man)(?= |$)/, (ord) => ord.toLowerCase());
 };
 const visaOppning = () => {
   const egna = [...oppningForm.querySelectorAll('textarea')].flatMap((t) => {
@@ -145,6 +149,7 @@ const visaOppning = () => {
   for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.exempel'))) e.hidden = egna.length > 0;
 };
 oppningForm.addEventListener('input', visaOppning);
+visaOppning(); // det som skrevs innan skriptet kom
 oppningForm.addEventListener('reset', () => setTimeout(visaOppning)); // reset körs innan fälten töms
 
 const stor = /** @type {HTMLDialogElement} */ (document.getElementById('stor'));

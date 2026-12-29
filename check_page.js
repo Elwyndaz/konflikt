@@ -415,11 +415,18 @@ const FILES = {
       for (const [i, skrivet, slut] of /** @type {[number, string, string][]} */ ([
         [0, 'Jag förstår att du har\n mycket nu.', 'du har mycket nu'], [0, 'att Kim är trött!', 'Kim är trött'], [0, 'förstår att du är trött', 'du är trött'], [0, 'attityden är bra', 'attityden är bra'],
         [1, '... Kim kom sent?', 'Kim kom sent'], [3, 'att vi ses igen', 'ses igen'], [3, 'vi ses igen.', 'ses igen'], [3, 'vilar i dag', 'vilar i dag'],
+        // Versal i början (dator, diktering) och hela meningen i egen ordföljd. Namn behåller versalen, även De Geer.
+        [0, 'Du har mycket nu', 'du har mycket nu'], [0, 'De Geer är trött', 'De Geer är trött'], [2, 'Det betyder att jag inte vet', 'jag inte vet'], [0, 'det betyder att du får vänta', 'det betyder att du får vänta'],
       ])) {
         await falt.nth(i).fill(skrivet);
         await text(`skrivet ${JSON.stringify(skrivet)}`, `${mening(i, slut)} ${o.fraga}`);
         await falt.nth(i).fill('');
       }
+      // Taket på 140 tecken klippte mitt i ett ord utan att säga det. insertText går genom maxlength, det gör inte fill.
+      const lang = 'rapporten kom in sent den 3, 10 och 17 november, och kunden ringde mig varje gång och frågade var siffrorna fanns, så att jag fick be om ursäkt utan att veta varför';
+      await falt.nth(1).focus();
+      await d.keyboard.insertText(lang);
+      await text('en lång mening', `${mening(1, lang)} ${o.fraga}`);
       for (const [i, f] of o.falt.entries()) await falt.nth(i).fill(f.exempel);
       await text('de fyra exemplen', exemplet);
       const kopiera = d.locator('#kopiera-oppning');
@@ -476,6 +483,18 @@ const FILES = {
       expect(`tomma fält efter omladdning vid ${width}px`, await falt.nth(0).inputValue(), '');
       await d.close();
     }
+    // Långsamt nät: det som skrevs innan app.js kom ska med i öppningen.
+    const sen = await prov({ viewport: { width: 393, height: 852 } });
+    await sen.route('**/app.js*', async (/** @type {any} */ route) => {
+      await sen.locator('#mening-1').fill('du är trött');
+      await route.fallback();
+    });
+    await sen.reload();
+    expect('skrivet innan skriptet kom', await las(sen, '.forbered'), `${mening(0, 'du är trött')} ${o.fraga}`);
+    // Vid hot ska hjälpen stå här. Länken "Ta hjälp först" gick till ett tomt frågeformulär, utan ett ord om vart man vänder sig.
+    const hot = await sen.locator('#oppning .trygg').innerText();
+    expect('hjälpen vid hot står i klartext', ['närmaste chef', 'högre chef', 'skyddsombudet', '112'].filter((o) => !hot.includes(o)).join(), '');
+    await sen.close();
     // Steg 5 och 6: rådet är att ta hjälp, inte att förbereda ett eget samtal.
     expect('råd med länk till öppningen', await page.locator('.rad:has(a[href="#oppning"])').evaluateAll((/** @type {HTMLElement[]} */ l) => l.map((r) => r.dataset.steg).join()), '1,2,3,4');
     const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });

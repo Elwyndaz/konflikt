@@ -202,3 +202,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-29. Ny del först på sidan, se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. Bildspelet är orört, `og.png` är omtagen. Val som gjordes: slutdatumet för abstracten i sidfoten är oförändrat, eftersom uppgiften om Rogers kommer ur fulltexten och fick ett eget datum. Stavningskontrollen är avstängd i fälten, så att löftet "Inget sparas eller skickas" håller. Hopplänkarna får hela bredden, annars bröts den fjärde ner på en egen rad.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, WebKit och Firefox PASS, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px, sektionen och stora vyn, och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: sidans titel och tonen.
+
+## Prövning av "Tio minuter före samtalet" 2026-12-29, grenen `forska7-prov/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Fem fel rättade: "Ta hjälp först" ledde till ett tomt formulär, långa meningar klipptes, tidigt skriven text tappades, och två fel i hur meningarna fogas ihop. Detaljer i `BACKLOG.md` under Tio minuter före samtalet. `og.png` är omtagen.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, rättningarna även prövade i WebKit och Firefox vid 320, 393 och 1280 px. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare.
