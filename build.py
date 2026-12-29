@@ -123,9 +123,43 @@ def rad_html(e):
     """Rådet för ett steg i "Var står din egen konflikt?". data-liknar är statusradens text: liknar, aldrig är."""
     langre = " eller längre" if e["steg"] == 6 else ""  # steg 7 till 9 har inga egna kryss
     lank = f'<a class="kalla" href="{escape(e["lank"]["url"])}" rel="noopener">{escape(e["lank"]["text"])}</a>' if "lank" in e else ""
+    # Steg 5 och 6 får ingen länk till öppningen: där är rådet att ta hjälp, inte att prata själv.
+    forbered = '<a class="till-oppning" href="#oppning">Förbered samtalet</a>' if e["steg"] <= 4 else ""
     return (f'<div class="utfall rad" data-steg="{e["steg"]}" data-liknar="Det här liknar steg {e["steg"]} av 9{langre}: {escape(e["namn"])}" hidden>'
             f'<h3>Råd när det liknar steg {e["steg"]}{langre}<span class="namn">: {escape(e["namn"])}</span></h3><p class="hander">{escape(e["rad"])}</p>'
-            f'<p class="varfor">{escape(e["varfor"])}</p><a class="kalla" href="#{e["kalla"]}">Källa: {escape(ids[e["kalla"]])}</a>{lank}</div>')
+            f'<p class="varfor">{escape(e["varfor"])}</p>{forbered}<a class="kalla" href="#{e["kalla"]}">Källa: {escape(ids[e["kalla"]])}</a>{lank}</div>')
+
+
+def hettar_html(o, kallor):
+    """"Om det hettar till": visas i sektionen med källor och i den stora vyn utan."""
+    return ('<h3>Om det hettar till</h3><ul class="hettar">' + "".join(
+        f'<li><p class="hander"><span class="nar">{escape(h["nar"])}:</span> {escape(h["replik"])}</p>'
+        + (f'<a class="kalla" href="#{h["kalla"]}">Källa: {escape(ids[h["kalla"]])}</a>' if kallor else "") + "</li>"
+        for h in o["hettar"]) + "</ul>")
+
+
+def oppning_html(o):
+    """"Tio minuter före samtalet". Exemplet ligger färdigt i HTML:en, app.js byter ut det mot besökarens egna meningar."""
+    falt = "\n".join(
+        f'<div class="mening"><label for="mening-{i}">{escape(f["start"])} …</label><p id="hjalp-{i}">{escape(f["hjalp"])}</p>'
+        # spellcheck av: webbläsarens utökade stavningskontroll kan skicka texten till en server, och den kan gälla en namngiven medarbetare.
+        f'<textarea id="mening-{i}" rows="2" maxlength="140" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="hjalp-{i}" '
+        f'data-start="{escape(f["start"])}" placeholder="{escape(f["exempel"])}"></textarea></div>'
+        for i, f in enumerate(o["falt"], 1))
+    text = "".join(f'<p>{escape(f["start"])} {escape(f["exempel"])}.</p>' for f in o["falt"]) + f'<p>{escape(o["fraga"])}</p>'
+    rubrik = 'Din öppning <span class="exempel">Exempel</span>'
+    return (f'<div class="forbered"><form id="oppning-form" autocomplete="off">{falt}</form>\n'
+            f'<div><h3>{rubrik}</h3><div class="oppning-text" id="oppning-text">{text}</div>'
+            '<p class="hogt">Säg den högt en gång. Resten av samtalet går inte att skriva i förväg.</p>'
+            '<p class="forbered-knappar"><button type="button" class="btn-primary" id="visa-stort">Visa stort</button>'
+            '<button type="button" class="btn-outline" id="kopiera-oppning">Kopiera</button>'
+            '<button type="reset" form="oppning-form" class="btn-outline">Börja om</button></p>'
+            f'{hettar_html(o, True)}<p class="varfor">Replikerna är våra egna exempel, greppen kommer ur källorna.</p>'
+            f'<h3>Varför så här?</h3><p class="varfor">{escape(o["varfor"])}</p>'
+            f'<a class="kalla" href="#{o["kalla"]}">Källa: {escape(ids[o["kalla"]])}</a></div></div>\n'
+            f'<dialog id="stor" aria-labelledby="stor-rubrik"><div class="stor-inne"><h3 id="stor-rubrik" tabindex="-1">{rubrik}</h3>'
+            f'<div class="oppning-text">{text}</div>{hettar_html(o, False)}</div>'
+            '<form method="dialog"><button class="btn-primary">Stäng</button></form></dialog>')
 
 
 def lage_html(i, l):
@@ -148,7 +182,9 @@ assert chr(0x2014) not in json.dumps(ovn, ensure_ascii=False), "ovning.json: tan
 assert len(ovn["lagen"]) == 4 and all(len(l["svar"]) == 3 for l in ovn["lagen"]), "ovning.json: ska vara 4 lägen med 3 svar"
 assert [e["steg"] for e in ovn["egen"]] == [1, 2, 3, 4, 5, 6], "ovning.json: egen ska ha steg 1 till 6 i ordning"
 assert all(e["lank"]["url"].startswith("https://") for e in ovn["egen"] if "lank" in e), "ovning.json: länk utan https"
-okand = {s["kalla"] for l in ovn["lagen"] for s in l["svar"]} | {e["kalla"] for e in ovn["egen"]}
+opp = ovn["oppning"]
+assert len(opp["falt"]) == 4 and all(f["start"].strip() and f["exempel"].strip() for f in opp["falt"]), "ovning.json: oppning ska ha 4 fält med start och exempel"
+okand = {s["kalla"] for l in ovn["lagen"] for s in l["svar"]} | {e["kalla"] for e in ovn["egen"] + opp["hettar"] + [opp]}
 okand -= ids.keys()
 assert not okand, f"ovning.json: källan finns inte i tabellen: {okand}"
 ovning = "\n".join(lage_html(i, l) for i, l in enumerate(ovn["lagen"], 1)) + (
@@ -162,7 +198,7 @@ kryss = "\n".join(f'<label><input type="checkbox" value="{e["steg"]}"> <span>{es
 rad = "\n".join(rad_html(e) for e in ovn["egen"])
 
 page = (ROOT / "template.html").read_text(encoding="utf-8")
-for key, val in {"{{ths}}": ths, "{{rows}}": "\n".join(out), "{{legend}}": legend, "{{ovning}}": ovning, "{{trappa}}": trappa_html(), "{{kryss}}": kryss, "{{rad}}": rad, "{{n}}": str(len(rows)), "{{checked}}": f'<span class="datum">{CHECKED}</span>',
+for key, val in {"{{ths}}": ths, "{{rows}}": "\n".join(out), "{{legend}}": legend, "{{oppning}}": oppning_html(opp), "{{ovning}}": ovning, "{{trappa}}": trappa_html(), "{{kryss}}": kryss, "{{rad}}": rad, "{{n}}": str(len(rows)), "{{checked}}": f'<span class="datum">{CHECKED}</span>',
                  # Cloudflare framför Pages cachar app.js i 4 timmar: innehållshash i adressen, så en ändring når fram direkt.
                  "{{appv}}": hashlib.sha256((ROOT / "app.js").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]}.items():
     assert key in page, f"mallen saknar {key}"

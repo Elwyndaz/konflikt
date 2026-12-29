@@ -382,6 +382,107 @@ const FILES = {
     await o.close();
   }
 
+  // "Tio minuter före samtalet": fyra meningar blir en öppning. Texten kan gälla en namngiven medarbetare: inget får lämna sidan.
+  if (!(await page.locator('#oppning').count())) errors.push('öppningen saknas på sidan');
+  else {
+    const o = ovn.oppning;
+    const mening = (/** @type {number} */ i, /** @type {string} */ slut) => `${o.falt[i].start} ${slut}.`;
+    const exemplet = [...o.falt.map((/** @type {any} */ f, /** @type {number} */ i) => mening(i, f.exempel)), o.fraga].join(' ');
+    expect('exemplet i ovning.json', exemplet, 'Jag förstår att du har haft mycket att göra i höst. Jag har sett att rapporten har kommit in sent tre gånger. För mig betyder det att jag måste svara kunden utan siffror. Jag skulle vilja att vi bestämmer en dag som håller. Hur ser du på det?');
+    /** Det besökaren ser i sektionen eller den stora vyn: märkningen Exempel och meningarna. */
+    const las = (/** @type {any} */ sida, /** @type {string} */ var_) => sida.locator(var_).evaluate((/** @type {Element} */ r) =>
+      ([...r.querySelectorAll('.exempel')].some((e) => e.getClientRects().length) ? 'Exempel: ' : '') + [...(r.querySelector('.oppning-text')?.children ?? [])].map((p) => p.textContent).join(' '));
+    for (const width of [320, 393, 1280]) {
+      const d = await prov({ viewport: { width, height: 852 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+      const falt = d.locator('#oppning textarea');
+      const syns = (/** @type {string} */ v) => d.locator(v).first().evaluate((/** @type {Element} */ e) => {
+        const q = e.getBoundingClientRect(), huvud = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        return q.top >= huvud && q.bottom <= innerHeight;
+      });
+      const text = async (/** @type {string} */ vad, /** @type {string} */ vantat) => expect(`${vad} vid ${width}px`, await las(d, '.forbered'), vantat);
+      if (width !== 320) expect(`rubriken syns direkt vid ${width}px`, await syns('#oppning h2'), true);
+      expect(`första hopplänken vid ${width}px`, await d.locator('.hopp a').first().getAttribute('href'), '#oppning');
+      await d.locator('.hopp a').first().click();
+      expect(`första fältet syns vid ${width}px`, `${await syns('#oppning h2')} ${await syns('#oppning textarea')}`, 'true true');
+      const anrop = /** @type {string[]} */ ([]);
+      d.on('request', (/** @type {any} */ r) => anrop.push(r.url()));
+      await text('före', 'Exempel: ' + exemplet);
+      await falt.nth(1).fill('mötet blev inställt');
+      await text('bara fält 2', `${mening(1, 'mötet blev inställt')} ${o.fraga}`);
+      await falt.nth(1).fill(' \n  ');
+      await text('bara blanksteg', 'Exempel: ' + exemplet);
+      // Det folk faktiskt skriver: starten en gång till, "att", radbrytning, punkt på slutet. Namn behåller versalen.
+      for (const [i, skrivet, slut] of /** @type {[number, string, string][]} */ ([
+        [0, 'Jag förstår att du har\n mycket nu.', 'du har mycket nu'], [0, 'att Kim är trött!', 'Kim är trött'], [0, 'förstår att du är trött', 'du är trött'], [0, 'attityden är bra', 'attityden är bra'],
+        [1, '... Kim kom sent?', 'Kim kom sent'], [3, 'att vi ses igen', 'ses igen'], [3, 'vi ses igen.', 'ses igen'], [3, 'vilar i dag', 'vilar i dag'],
+      ])) {
+        await falt.nth(i).fill(skrivet);
+        await text(`skrivet ${JSON.stringify(skrivet)}`, `${mening(i, slut)} ${o.fraga}`);
+        await falt.nth(i).fill('');
+      }
+      for (const [i, f] of o.falt.entries()) await falt.nth(i).fill(f.exempel);
+      await text('de fyra exemplen', exemplet);
+      const kopiera = d.locator('#kopiera-oppning');
+      const urklipp = async () => {
+        await kopiera.click();
+        await d.locator('#kopiera-oppning', { hasText: 'Kopierat' }).waitFor();
+        return d.evaluate(async () => {
+          const [item] = await navigator.clipboard.read();
+          return { text: await navigator.clipboard.readText(), html: await (await item.getType('text/html')).text() };
+        });
+      };
+      expect(`kopierad öppning vid ${width}px`, (await urklipp()).text, exemplet);
+      // Uppmärkning är text överallt: på sidan, i den stora vyn och i urklippets html.
+      const elak = '<img src=x onerror="window.elak=1">';
+      await falt.nth(0).fill(elak);
+      await d.locator('#visa-stort').click();
+      const klipp = await d.evaluate(() => document.querySelectorAll('#oppning img').length + Number('elak' in window));
+      expect(`uppmärkning i fältet vid ${width}px`, `${klipp} ${(await las(d, '#stor')).startsWith(mening(0, elak))}`, '0 true');
+      await d.keyboard.press('Escape');
+      await d.waitForTimeout(2600); // kvittot på knappen går över
+      expect(`uppmärkning i urklippets html vid ${width}px`, /<img/.test((await urklipp()).html), false);
+
+      // Den stora vyn med fyra fulla fält och ett mycket långt ord: täcker fönstret, rullar bara nedåt, Stäng nås alltid.
+      for (let i = 0; i < 4; i++) await falt.nth(i).fill(i ? 'lång text om läget '.repeat(9).slice(0, 139) + 'x' : 'å'.repeat(140));
+      const fulltext = await las(d, '.forbered');
+      for (const satt of ['Escape', 'Stäng']) {
+        await d.locator('#visa-stort').click();
+        expect(`stora vyn vid ${width}px`, await d.evaluate(() => {
+          const s = /** @type {HTMLDialogElement} */ (document.getElementById('stor')), q = s.getBoundingClientRect();
+          const k = /** @type {Element} */ (s.querySelector('button')), b = k.getBoundingClientRect();
+          return [s.open, q.left <= 0 && q.top <= 0 && q.width >= document.documentElement.clientWidth && q.height >= innerHeight, s.scrollWidth <= s.clientWidth, s.scrollTop,
+            b.height >= 44 && k.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)), document.activeElement?.id].join();
+        }), 'true,true,true,0,true,stor-rubrik');
+        expect(`texten i stora vyn vid ${width}px`, await las(d, '#stor'), fulltext);
+        expect(`replikerna i stora vyn vid ${width}px`, await d.locator('#stor .hettar').innerText().then((/** @type {string} */ t) => o.hettar.every((/** @type {any} */ h) => t.includes(h.replik))), true);
+        if (satt === 'Escape') await d.keyboard.press('Escape'); else await d.locator('#stor button').click();
+        await d.waitForTimeout(50);
+        expect(`${satt} stänger och fokus går tillbaka vid ${width}px`, await d.evaluate(() => `${/** @type {HTMLDialogElement} */ (document.getElementById('stor')).open} ${document.activeElement?.id}`), 'false visa-stort');
+      }
+      expect(`sidrullning med fulla fält vid ${width}px`, await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      expect(`för små ytor i öppningen vid ${width}px`, await d.locator('#oppning button:visible, #oppning textarea, #oppning a').evaluateAll((/** @type {HTMLElement[]} */ l) =>
+        l.filter((e) => e.getBoundingClientRect().height < 44 || (e.matches('textarea') && parseFloat(getComputedStyle(e).fontSize) < 16)).length), 0);
+      await falt.nth(0).press('Enter');
+      await d.locator('#oppning').getByRole('button', { name: 'Börja om' }).click();
+      await d.waitForTimeout(50);
+      await text('Börja om', 'Exempel: ' + exemplet);
+      await d.locator('#visa-stort').click();
+      expect(`exemplet i stora vyn vid ${width}px`, await las(d, '#stor'), 'Exempel: ' + exemplet);
+      await d.keyboard.press('Escape');
+      expect(`anrop, adress och lagring från öppningen vid ${width}px`, `${anrop.join()} ${d.url()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' http://localhost/konflikt/#oppning 0');
+      await falt.nth(0).fill('du har mycket');
+      await d.reload();
+      await text('omladdning', 'Exempel: ' + exemplet);
+      expect(`tomma fält efter omladdning vid ${width}px`, await falt.nth(0).inputValue(), '');
+      await d.close();
+    }
+    // Steg 5 och 6: rådet är att ta hjälp, inte att förbereda ett eget samtal.
+    expect('råd med länk till öppningen', await page.locator('.rad:has(a[href="#oppning"])').evaluateAll((/** @type {HTMLElement[]} */ l) => l.map((r) => r.dataset.steg).join()), '1,2,3,4');
+    const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
+    expect('öppningen utan skript', `${await las(utan, '.forbered')} ${await utan.locator('#oppning textarea:visible, #oppning button:visible, #stor:visible').count()} ${await utan.locator('#oppning .hettar:visible').count()}`, `Exempel: ${exemplet} 0 1`);
+    await utan.close();
+  }
+
   // "Var står din egen konflikt?": högsta krysset styr trappan, statusraden och rådet.
   if (!(await page.locator('#din-konflikt').count())) errors.push('din egen konflikt saknas på sidan');
   else {
@@ -399,8 +500,7 @@ const FILES = {
       const d = await prov({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
       const ruta = (/** @type {number} */ n) => d.locator('#din-konflikt label').nth(n - 1);
       const las = async (/** @type {string} */ vad, /** @type {string} */ vantat) => expect(`${vad} vid ${width}px`, await lage(d), vantat);
-      expect(`hopplänken vid ${width}px`, await d.locator('.hopp a').first().getAttribute('href'), '#din-konflikt');
-      await d.locator('.hopp a').first().click();
+      await d.locator('.hopp a[href="#din-konflikt"]').click();
       await las('inget ikryssat', tomt);
       // Trappan, statusraden och ruta 1 ska rymmas i fönstret samtidigt, och raderna får inte hoppa när statusraden växer.
       const plats = () => d.evaluate(() => {
@@ -532,6 +632,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: övning, egen konflikt, sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, övning, egen konflikt, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();

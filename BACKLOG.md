@@ -75,6 +75,18 @@
 - [ ] `[P3]` **Patriks val, 2026-12-23, omgång 4:** sorterar man när man har rullat ner i tabellen står rullningen kvar, så man ser mitten av den nya ordningen och inte toppen. Ska tabellen hoppa till första raden vid sortering?
 - [ ] `[P3]` Filter per grupp (A till D) om tabellen börjar användas mer än som referens. Sortering på gruppkolumnen räcker i dag.
 
+## Tio minuter före samtalet
+
+- [x] `[P2]` **Byggd 2026-12-29:** besökaren skriver klart fyra meningar och får en öppning att säga, visa stort eller kopiera. Text i `ovning.json` under `oppning`. Uppgifterna om Rogers m.fl. (2018) kontrollerade i fulltexten (Europe PMC, PMC5961625): 253 universitetsstudenter, åtta repliker i vart och ett av sex påhittade scenarier varav två mellan kollegor, lägst skattad risk för försvar när båda perspektiven och jag-form är med, och författarnas egen begränsning att det är skattningar av skrivna repliker. Rogers-raden i `sources.json` sa att antalet inte anges i abstractet, nu står 253 med asterisk, och sidfoten säger när fulltext senast lästes. `check_page.js` vid 320, 393 och 1280 px: exemplet, ett fält, blanksteg, upprepad start och "att", 140 tecken i alla fält, ett ord på 140 tecken, uppmärkning som text (sidan, stora vyn, urklippets html), Escape och Stäng med fokus tillbaka, Börja om, omladdning, inga anrop och ingen lagring, utan skript. Testet fäller på den gamla sidan. Samma kontroller, utom urklippet, PASS i WebKit och Firefox. axe-core 0 fel vid 393 och 1280 px, även med stora vyn öppen.
+- [x] `[P3]` **2026-12-29, hittat under bygget:** ett mycket långt ord i ett fält gjorde sidan bredare än skärmen vid 320 och 393 px (`field-sizing` låter fältet vidga kolumnen). Rättat med `minmax(0,1fr)`, med test.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** sidans titel är fortfarande "Källor och läsordning", som säger lite till en chef som har ett samtal om tio minuter. Ny titel?
+- [ ] `[P3]` **Patriks val, 2026-12-29:** läs de fyra starterna, exemplet och de två replikerna under "Om det hettar till" högt. Skulle du säga så? Texten byts i `ovning.json`.
+- [ ] `[P3]` **Kräver en riktig telefon:** prova fälten på iPhone eller Android med tangentbordet uppe.
+- [ ] `[P3]` `needs-triage` Mjuka ordtips medan man skriver: vid "alltid", "aldrig" och "inte", föreslå att nämna ett enda tillfälle i stället. Ta det när öppningen har använts.
+- [ ] `[P3]` `needs-triage` En chefsversion av "Vad gör du?", där man går in mellan två medarbetare i stället för att själv vara part.
+- [ ] `[P3]` `needs-triage` Öva på reaktionen: välj "säger emot", "tystnar" eller "blir arg" och prova ett svar. Kräver mer källbelagt innehåll än en omgång ger.
+- [ ] `[P3]` `needs-triage` En kort anteckning efteråt (vad vi kom överens om, när vi stämmer av) att kopiera till mejl eller kalender.
+
 ## Övningen
 
 - [x] `[P2]` **Byggd 2026-12-29:** övningen "Vad gör du?" överst på sidan, text i `ovning.json`. Svaren är `<details>` med samma `name`, så webbläsaren håller ett öppet i taget. Utan skript syns alla lägen. Kontrollerat: `check_page.js` vid 320, 393 och 1280 px (öppna, byta svar, tangentbord och fokus, källänk efter sortering, tryckytor 44 px, tvingade färger, utskrift, utan skript). Testet fäller på den gamla sidan och när svarens `name`, fokusflytten eller utskriftsregeln tas bort. axe-core 0 fel vid 393 och 1280 px. Öppna svar, källänk och nästa läge prövade även i WebKit och Firefox. Påståendena om Glasls trappa lästa i Jordans PDF (s. 3 till 7); övriga påståenden jämförda med bildspelets bilder och anteckningar, inte med artiklarna.
@@ -98,7 +110,7 @@ Gruppfiltret A till D, som också föreslogs, står redan under Sidan.
 - [x] **2026-12-29, prövat utan fynd:** live i Chromium och WebKit vid 393, 852 x 393 och 1280 px: alla sex kryss, bort till en annan sida och tillbaka, omladdning (tomt, inget sparas), inga JS-fel, ingen sidrullning. Tecknen för steg 2 till 6 lästa mot Jordans PDF (s. 3 till 9), rådet för steg 5 och 6 mot de allmänna råden i AFS 2023:2, övriga mot bildspelet (inte mot artiklarna). Diffen har inget nytt beroende, skript eller externt anrop, bara en vanlig länk till SOS Alarm.
 - [ ] `[P3]` **Patriks val, 2026-12-29:** ska delen ligga efter övningen, som nu, eller före? Länken till den står först under ingressen.
 - [ ] `[P3]` **Patriks val, 2026-12-29:** är tonen i de sex tecknen och råden rätt? Texten byts i `ovning.json`.
-- [ ] `[P3]` `needs-triage` Förbered samtalet: besökaren fyller i tre korta fält och får en inledning enligt Yeomans grepp att kopiera. Naturligt nästa steg, men kräver att man skriver innan något händer.
+- [x] `[P3]` Förbered samtalet: byggt 2026-12-29 med fyra fält efter Rogers m.fl. (2018), se Tio minuter före samtalet.
 
 Prövat och bortvalt: ett test av personlig konfliktstil. TKI är upphovsrättsskyddat, ett eget test vore oprövat, och resultatet säger inte vad man ska göra. Kort i mobil och arbetsbladet med nio områden föreslogs igen och står redan under Övningen.
 

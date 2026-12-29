@@ -196,3 +196,9 @@ Verifierat: `build.py` PASS (42 rader) och AssertionError vid okänd källa, `ts
 reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Ett fel rättat: i mobil syntes inte att det fanns ett råd, nu finns länken "Läs rådet". Detaljer i `BACKLOG.md` under samma rubrik.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Inte prövat: riktig iPhone, riktig skärmläsare.
+
+## Tio minuter före samtalet 2026-12-29, grenen `forska7/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Ny del först på sidan, se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. Bildspelet är orört, `og.png` är omtagen. Val som gjordes: slutdatumet för abstracten i sidfoten är oförändrat, eftersom uppgiften om Rogers kommer ur fulltexten och fick ett eget datum. Stavningskontrollen är avstängd i fälten, så att löftet "Inget sparas eller skickas" håller. Hopplänkarna får hela bredden, annars bröts den fjärde ner på en egen rad.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, WebKit och Firefox PASS, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px, sektionen och stora vyn, och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: sidans titel och tonen.

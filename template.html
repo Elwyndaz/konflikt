@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="512x512" href="/logo.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Konflikt: källor och läsordning | Centrum för Organisations-Utveckling</title>
-<meta name="description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
+<meta name="description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet, en kort övning och hjälp att öppna ett svårt samtal.">
 <link rel="canonical" href="https://orgutveckling.se/konflikt/">
 <!-- Förhandsbild när länken delas (mejl, Teams, LinkedIn); påverkar inte noindex. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Konflikt: källor och läsordning">
-<meta property="og:description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet att ladda ner och en kort övning.">
+<meta property="og:description" content="{{n}} texter bakom ett föredrag om konflikter på jobbet, med läsordning, bildspelet, en kort övning och hjälp att öppna ett svårt samtal.">
 <meta property="og:url" content="https://orgutveckling.se/konflikt/">
 <meta property="og:image" content="https://orgutveckling.se/konflikt/og.png">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,10 @@
 :root{--serif:'Newsreader','Newsreader reserv',Georgia,serif;--sans:'IBM Plex Sans','Plex reserv',system-ui,sans-serif;--mono:'IBM Plex Mono','Courier New',monospace}
 .page-head h1{max-width:none}
 .page-head .ingress{max-width:72ch}
+.page-head .hopp{max-width:none}
 /* Övningen: ett läge i taget. Trappan är Glasls nio steg, nedåt som i bildspelet. */
 .hopp{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:8px;font-size:15px}
-.hopp a,.ovning .kalla,.till-rad{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.hopp a,.ovning .kalla,.till-rad,.till-oppning{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 .ovning,.kallsektion{margin-top:30px;padding-top:26px;border-top:1px solid var(--black)}
 .ovning h2,.kallsektion h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em}
 .ovning .inledning,.kallsektion h2+p{margin-top:10px;max-width:72ch;color:var(--brod)}
@@ -61,7 +62,7 @@
 .utfall{padding:2px 0 10px 18px;margin-bottom:16px;border-left:3px solid var(--accent)}
 .hander{font-family:var(--serif);font-size:22px;line-height:1.3}
 .varfor{margin-top:8px;font-size:15px;color:var(--brod)}
-.ovning .kalla{font-size:14px}
+.ovning .kalla,.till-oppning{font-size:14px}
 .lage-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .ta-med{max-width:60ch;margin-top:12px;border-top:1px solid var(--black)}
 .ta-med li{padding:12px 0;border-bottom:1px solid var(--linje);font-family:var(--serif);font-size:20px;line-height:1.35}
@@ -90,7 +91,7 @@
 @media(hover:hover){.egen label:hover{color:var(--accent)}}
 .rad{margin-bottom:0}
 .rad h3{margin-bottom:6px;font:500 14px/1.4 var(--sans);color:var(--brod)}
-.rad .kalla{margin-right:22px}
+.rad .kalla,.till-oppning{margin-right:22px}
 .rad .namn{display:none}
 .egen-fot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:var(--brod)}
 @media(min-width:900px){
@@ -100,6 +101,42 @@
   /* Rådet når ner bredvid foten: annars flyttar sig Börja om när rådet byter längd. */
   .rad-plats{grid-row:2/4}
   .egen-fot{grid-area:3/2}
+}
+/* Tio minuter före samtalet: fyra meningar till vänster, den färdiga öppningen till höger (under i mobil). */
+.trygg{margin-top:6px;max-width:72ch;color:var(--brod)}
+/* 44 px tryckyta utan att raden växer: utfyllnad på en inline-länk tar ingen plats. */
+.trygg a{padding:12px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.forbered{display:grid;grid-template-columns:minmax(0,1fr);gap:36px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
+.forbered h3,#stor h3{font:500 16px/1.4 var(--sans)}
+.mening{border-top:1px solid var(--linje);padding:14px 0 18px}
+.mening:first-child{border-top-color:var(--black)}
+.mening label{font-family:var(--serif);font-size:21px;line-height:1.35}
+.mening p{font-size:14px;color:var(--brod)}
+/* field-sizing: rutan växer med texten där webbläsaren kan, annars rullar den. */
+.mening textarea{display:block;width:100%;min-height:68px;margin-top:8px;padding:8px 12px;font:400 18px/1.4 var(--serif);color:var(--black);background:transparent;border:1px solid var(--dampad);border-radius:0;resize:vertical;field-sizing:content}
+.mening textarea::placeholder{color:var(--dampad);opacity:1}
+.exempel{margin-left:8px;padding:2px 8px;font-size:13px;font-weight:400;color:var(--brod);background:var(--papper-mork)}
+.oppning-text{margin-top:12px;font-family:var(--serif);font-size:24px;line-height:1.35;max-width:34em}
+.oppning-text p+p{margin-top:.4em}
+.hogt{margin-top:16px;color:var(--brod)}
+.forbered-knappar{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 34px}
+.hettar{list-style:none;margin-top:10px;border-top:1px solid var(--linje)}
+.hettar li{padding:12px 0 2px;border-bottom:1px solid var(--linje)}
+.hettar .nar{display:block;font:400 14px/1.5 var(--sans);color:var(--brod)}
+.hettar+.varfor{margin-bottom:30px}
+/* Stora vyn: läses i korridoren, på armlängds avstånd. Rullar i sig själv, Stäng ligger alltid kvar längst ner. */
+#stor{width:100%;height:100%;max-width:none;max-height:none;border:0;color:var(--black);background:var(--papper);overflow-y:auto;overscroll-behavior:contain}
+#stor[open]{display:flex;flex-direction:column}
+#stor::backdrop{background:var(--papper)}
+#stor>*{width:100%;max-width:760px;margin:0 auto;padding:22px var(--edge)}
+#stor .stor-inne{flex:1 0 auto}
+#stor form{position:sticky;bottom:0;padding-block:14px;background:var(--papper);border-top:1px solid var(--linje)}
+#stor form button{width:100%}
+#stor .oppning-text{margin-bottom:34px;font-size:clamp(26px,3vw,30px);line-height:1.3}
+#stor .hettar li{padding-bottom:12px}
+#stor h3:focus:not(:focus-visible){outline:none}
+@media(min-width:900px){
+  .forbered{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 }
 .forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px;color:var(--brod)}
 .forklaring li{display:flex;align-items:center;gap:8px}
@@ -201,8 +238,8 @@
 #status.fel{position:fixed;z-index:10;left:16px;right:16px;bottom:16px;width:fit-content;height:auto;margin:0 auto;padding:12px 18px;clip-path:none;white-space:normal;font-size:15px;color:var(--papper);background:var(--black);border:1px solid var(--papper)}
 @media print{#status.fel{display:none}}
 </style>
-<!-- Utan skript: alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}</style></noscript>
+<!-- Utan skript: exemplet på en öppning, alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}#oppning-form,.forbered-knappar,#oppning .inledning{display:none}</style></noscript>
 </head>
 <body>
 
@@ -217,9 +254,16 @@
   <div class="page-head">
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; {{checked}}</p>
     <h1>Källor och läsordning</h1>
-    <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet, och en kort övning där du prövar dig själv.</p>
-    <p class="hopp"><a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
+    <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet, hjälp att öppna ett svårt samtal och en kort övning där du prövar dig själv.</p>
+    <p class="hopp"><a href="#oppning" class="inline-link">Förbered ett samtal</a> <a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
+
+  <section id="oppning" class="ovning" aria-labelledby="oppning-rubrik">
+    <h2 id="oppning-rubrik">Tio minuter före samtalet</h2>
+    <p class="inledning">Skriv klart fyra meningar så får du en öppning att säga. Inget sparas eller skickas.</p>
+    <p class="trygg">Har det kommit hot, eller har någon hängts ut inför andra? <a href="#din-konflikt" class="inline-link">Ta hjälp först.</a></p>
+{{oppning}}
+  </section>
 
   <section id="ovning" class="ovning" aria-labelledby="ovning-rubrik">
     <h2 id="ovning-rubrik">Vad gör du?</h2>
@@ -277,7 +321,7 @@
 
   <div class="fot">
     <p>Citeringar enligt Crossref {{checked}}. Crossref räknar bara citeringar från verk med DOI, så Google Scholar visar ofta två till tre gånger högre tal. Låga tal betyder ofta ny artikel, inte svag artikel.</p>
-    <p>Population och antal studier kommer ur artiklarnas abstract, hämtade <span class="datum">2026-09-18</span> till <span class="datum">2026-11-04</span>. En asterisk (*) betyder att uppgiften kommer från läsning av fulltexten. Tom ruta under Antal studier betyder primärstudie eller teoritext.</p>
+    <p>Population och antal studier kommer ur artiklarnas abstract, hämtade <span class="datum">2026-09-18</span> till <span class="datum">2026-11-04</span>. En asterisk (*) betyder att uppgiften kommer från läsning av fulltexten, senast <span class="datum">2026-12-29</span>. Tom ruta under Antal studier betyder primärstudie eller teoritext.</p>
     <p>Hänvisningarna följer APA 7 på svenska: m.fl. från första hänvisningen vid tre eller fler författare, <i>och</i> i löptext, <i>&amp;</i> inom parentes.</p>
   </div>
 </div>

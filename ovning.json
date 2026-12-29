@@ -163,6 +163,45 @@
       }
     }
   ],
+  "oppning": {
+    "falt": [
+      {
+        "start": "Jag förstår att",
+        "hjalp": "Hur ser det ut från den andras håll?",
+        "exempel": "du har haft mycket att göra i höst"
+      },
+      {
+        "start": "Jag har sett att",
+        "hjalp": "Vad har hänt? Det du har sett, inte hur personen är.",
+        "exempel": "rapporten har kommit in sent tre gånger"
+      },
+      {
+        "start": "För mig betyder det att",
+        "hjalp": "Vad blir följden för dig eller arbetet?",
+        "exempel": "jag måste svara kunden utan siffror"
+      },
+      {
+        "start": "Jag skulle vilja att vi",
+        "hjalp": "Vad vill du att ni kommer fram till i dag?",
+        "exempel": "bestämmer en dag som håller"
+      }
+    ],
+    "fraga": "Hur ser du på det?",
+    "hettar": [
+      {
+        "nar": "Den andra säger emot",
+        "replik": "”Jag ser din poäng. Berätta mer.”",
+        "kalla": "yeomans-2020"
+      },
+      {
+        "nar": "Ni kör fast",
+        "replik": "”Vad är viktigast för dig här?”",
+        "kalla": "galinsky-2008"
+      }
+    ],
+    "varfor": "I en studie bedömde 253 studenter öppningsrepliker i påhittade konflikter. De trodde att risken för försvar var minst när repliken tog med både den andras perspektiv och det egna, i jag-form. Det är bedömningar av skrivna repliker, inte verkliga samtal, och de fyra meningarna är vår egen omsättning.",
+    "kalla": "rogers-2018"
+  },
   "slut": [
     "Fråga om det gäller saken eller personen.",
     "Känn igen trösklarna tidigt, och vänta inte.",

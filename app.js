@@ -114,6 +114,57 @@ alla.addEventListener('click', async () => {
   setTimeout(() => { alla.textContent = allaText; }, 2500);
 });
 
+// Tio minuter före samtalet: fyra meningar blir en öppning. Texten kan gälla en namngiven medarbetare,
+// därför bara textContent och ingen lagring.
+const oppningForm = /** @type {HTMLFormElement} */ (document.getElementById('oppning-form'));
+const oppningText = /** @type {HTMLElement} */ (document.getElementById('oppning-text'));
+const exempel = [...oppningText.children];
+const slutfraga = exempel[exempel.length - 1];
+
+/**
+ * Det besökaren skrev, färdigt att sätta efter meningens start.
+ * @param {string} skrivet
+ * @param {string} start
+ */
+const stada = (skrivet, start) => {
+  // Hela starten eller slutet av den skrivs lätt en gång till: "Jag förstår att", "förstår att", "att".
+  const upprepat = start.split(' ').map((_, i, ord) => ord.slice(i).join(' ')).join('|');
+  return skrivet.replace(/\s+/g, ' ').trim()
+    .replace(new RegExp(`^(?:${upprepat}|att)(?=[ .…]|$)`, 'i'), '')
+    .replace(/^[ .…]+|[ .…!?,;:]+$/g, '');
+};
+const visaOppning = () => {
+  const egna = [...oppningForm.querySelectorAll('textarea')].flatMap((t) => {
+    const start = t.dataset.start ?? '', slut = stada(t.value, start);
+    if (!slut) return [];
+    const p = document.createElement('p');
+    p.textContent = `${start} ${slut}.`;
+    return [p];
+  });
+  oppningText.replaceChildren(...(egna.length ? [...egna, slutfraga] : exempel));
+  for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.exempel'))) e.hidden = egna.length > 0;
+};
+oppningForm.addEventListener('input', visaOppning);
+oppningForm.addEventListener('reset', () => setTimeout(visaOppning)); // reset körs innan fälten töms
+
+const stor = /** @type {HTMLDialogElement} */ (document.getElementById('stor'));
+const visaStort = /** @type {HTMLElement} */ (document.getElementById('visa-stort'));
+visaStort.addEventListener('click', () => {
+  stor.querySelector('.oppning-text')?.replaceChildren(...[...oppningText.children].map((p) => p.cloneNode(true)));
+  stor.showModal();
+  stor.scrollTop = 0;
+  document.getElementById('stor-rubrik')?.focus({ preventScroll: true }); // annars hamnar fokus på Stäng, efter texten
+});
+// Safari ger inte en klickad knapp fokus, så webbläsaren har inget att gå tillbaka till.
+stor.addEventListener('close', () => visaStort.focus({ preventScroll: true }));
+
+const kopieraOppning = /** @type {HTMLElement} */ (document.getElementById('kopiera-oppning'));
+kopieraOppning.addEventListener('click', async () => {
+  const ok = await kopiera([...oppningText.children].map((p) => p.textContent).join(' '), oppningText.innerHTML, 'Kopierat: öppningen');
+  kopieraOppning.textContent = ok ? 'Kopierat' : 'Kunde inte kopiera';
+  setTimeout(() => { kopieraOppning.textContent = 'Kopiera'; }, 2500);
+});
+
 // Övningen: visa ett läge i taget. Svaren öppnas och stängs av webbläsaren själv (details med samma name).
 const ovning = /** @type {HTMLElement} */ (document.getElementById('ovning'));
 ovning.addEventListener('click', (e) => {
