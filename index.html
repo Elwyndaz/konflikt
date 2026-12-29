@@ -127,8 +127,8 @@
 .reaktioner{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:18px 0}
 .reaktioner button{padding-inline:4px}
 .reaktioner [aria-pressed=true]{color:var(--papper);background:var(--black)}
-/* Sajtens svarta hovring såg ut som ett val. */
-@media(hover:hover){.reaktioner [aria-pressed=false]:hover{color:var(--accent);background:transparent}}
+/* Sajtens svarta hovring såg ut som ett val. Utan @media(hover): sajtens regel gäller även på pekskärm. */
+.reaktioner [aria-pressed=false]:hover{color:var(--accent);background:transparent}
 @media(forced-colors:active){.reaktioner [aria-pressed=true]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
 .ova-du .nar{margin-bottom:6px}
 .reaktion .fraga{margin:14px 0 10px}

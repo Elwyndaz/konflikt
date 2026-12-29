@@ -214,3 +214,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-29. Ny del under öppningen, se `CONTEXT.md` och `BACKLOG.md` under Tio minuter före samtalet. `sources.json` och bildspelet är orörda, `og.png` är omtagen. Val som gjordes: den andras replik har märkningen "Den andra:" och svaren frågan "Hur svarar du?", annars syntes inte vem som sa vad. Svarsraderna i övningen och här byggs av samma funktion, `svar_html` i `build.py`.
 
 Verifierat: `build.py` PASS (42 rader) och AssertionError vid okänd källa, `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, den nya delen PASS i WebKit och Firefox, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: tonen i replikerna, och om "Om det hettar till" ska tillbaka på sidan.
+
+## Prövning av "Öva på svaret" 2026-12-29, grenen `forska10-prov/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Ett fel rättat: på pekskärm med mus kunde två reaktioner se valda ut. Detaljer i `BACKLOG.md` under Tio minuter före samtalet.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Skärmdumpar sedda vid 393 och 1280 px. Inte prövat: riktig telefon, riktig skärmläsare. Artiklarna bakom Yeomans, Dijkstra och Kluger är inte lästa om.

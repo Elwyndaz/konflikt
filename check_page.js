@@ -584,6 +584,12 @@ const FILES = {
       expect(vad('Börja om'), `${await lage(d)} ${await du()}`, `${vantat(0, 0)} ${exempel}`);
       await d.close();
     }
+    // Pekskärm med mus eller styrplatta: hovringen gjorde en ovald knapp svart, så att två såg valda ut.
+    const pek = await prov({ viewport: { width: 393, height: 852 }, hasTouch: true, reducedMotion: 'reduce' });
+    await pek.locator('#ova button').nth(1).hover();
+    await pek.waitForTimeout(100);
+    expect('ovald reaktion under muspekaren på pekskärm', await pek.locator('#ova button').nth(1).evaluate((/** @type {Element} */ k) => getComputedStyle(k).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await pek.close();
     const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
     expect('öva utan skript: reaktioner, namn, svar, döda delar', (await Promise.all(['.reaktion', '.reaktion .namn', 'summary', 'button, #ova .ova-du'].map((v) => utan.locator('#ova ' + v).filter({ visible: true }).count()))).join(), '3,3,9,0');
     await utan.close();
