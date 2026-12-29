@@ -460,11 +460,26 @@ const FILES = {
       await d.reload();
       await las('omladdning', tomt);
       expect(`ikryssat efter omladdning vid ${width}px`, await d.locator('#din-konflikt input:checked').count(), 0);
+      // I en kolumn ligger rådet under alla kryss, utanför fönstret: länken under statusraden säger att det finns och går dit.
+      const tillRad = d.locator('.till-rad');
+      expect(`länk till rådet utan kryss vid ${width}px`, await tillRad.isVisible(), false);
+      await ruta(1).click();
+      await d.waitForTimeout(100); // sajtens regel för reducerad rörelse ger även visibility en övergång på 0,01 ms
+      expect(`länk till rådet med kryss vid ${width}px`, await tillRad.isVisible(), width < 900);
+      if (await tillRad.isVisible()) {
+        expect(`länken till rådet är 44 px vid ${width}px`, await tillRad.evaluate((/** @type {Element} */ a) => a.getBoundingClientRect().height >= 44), true);
+        await tillRad.click();
+        await d.waitForTimeout(100);
+      }
+      expect(`rådet syns vid ${width}px`, await d.locator('.rad:visible .hander').evaluate((/** @type {Element} */ r) => {
+        const q = r.getBoundingClientRect(), huvud = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        return q.top >= huvud && q.bottom <= innerHeight;
+      }), true);
       await d.close();
     }
     const utan = await prov({ viewport: { width: 393, height: 800 }, javaScriptEnabled: false });
     expect('råd med stegnamn utan skript', await utan.locator('.rad .namn:visible').count(), 6);
-    expect('döda delar utan skript', await utan.locator('#din-konflikt button:visible, #din-konflikt .liknar:visible').count(), 0);
+    expect('döda delar utan skript', await utan.locator('#din-konflikt button:visible, #din-konflikt .liknar:visible, .till-rad:visible').count(), 0);
     await utan.close();
     const f = await prov({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
     await f.locator('#din-konflikt label').first().click();

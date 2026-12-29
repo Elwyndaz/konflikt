@@ -35,7 +35,7 @@
 .page-head .ingress{max-width:72ch}
 /* Övningen: ett läge i taget. Trappan är Glasls nio steg, nedåt som i bildspelet. */
 .hopp{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:8px;font-size:15px}
-.hopp a,.ovning .kalla{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.hopp a,.ovning .kalla,.till-rad{display:inline-block;padding:11px 0;border:0;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 .ovning,.kallsektion{margin-top:30px;padding-top:26px;border-top:1px solid var(--black)}
 .ovning h2,.kallsektion h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3vw,36px);line-height:1.1;letter-spacing:-.02em}
 .ovning .inledning,.kallsektion h2+p{margin-top:10px;max-width:72ch;color:var(--brod)}
@@ -76,6 +76,11 @@
 .egen .trappa{margin-top:0}
 /* Plats för två rader från början: annars hoppar kryssen under fingret när texten växer. */
 .liknar{margin-top:12px;min-height:2.7em;font-family:var(--serif);font-size:21px;line-height:1.35}
+/* I en kolumn hamnar rådet under alla kryss, utanför fönstret. Länken ligger till höger på rubrikraden "Vad har hänt?", så att inget flyttar sig. */
+.laget{position:relative}
+.till-rad{position:absolute;right:0;top:calc(100% + 11px);visibility:hidden;font-size:15px}
+.egen:has(input:checked) .till-rad{visibility:visible}
+.rad-plats:focus:not(:focus-visible){outline:none}
 .egen fieldset{border:0}
 .egen legend{padding-bottom:12px;font-weight:600}
 .egen label{display:flex;gap:14px;min-height:44px;padding:11px 0;border-top:1px solid var(--linje);line-height:1.5;cursor:pointer;transition:color var(--t)}
@@ -91,6 +96,7 @@
 @media(min-width:900px){
   .egen{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}
   .egen fieldset{grid-area:1/2/3/3}
+  .till-rad{display:none}
   /* Rådet når ner bredvid foten: annars flyttar sig Börja om när rådet byter längd. */
   .rad-plats{grid-row:2/4}
   .egen-fot{grid-area:3/2}
@@ -196,7 +202,7 @@
 @media print{#status.fel{display:none}}
 </style>
 <!-- Utan skript: alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}</style></noscript>
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}</style></noscript>
 </head>
 <body>
 
@@ -241,6 +247,7 @@
       <div class="laget">
 <ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2">2</li><li style="--steg:3">3</li><li style="--steg:4">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol>
         <p class="liknar" role="status">Kryssa i det som har hänt.</p>
+        <a href="#rad" class="till-rad">Läs rådet</a>
       </div>
       <fieldset>
         <legend>Vad har hänt?</legend>
@@ -251,7 +258,7 @@
 <label><input type="checkbox" value="5"> <span>Någon har med avsikt hängts ut eller kränkts inför andra.</span></label>
 <label><input type="checkbox" value="6"> <span>Det har kommit hot eller ultimatum.</span></label>
       </fieldset>
-      <div class="rad-plats">
+      <div class="rad-plats" id="rad" tabindex="-1">
 <div class="utfall rad" data-steg="1" data-liknar="Det här liknar steg 1 av 9: Hårdnande ståndpunkter" hidden><h3>Råd när det liknar steg 1<span class="namn">: Hårdnande ståndpunkter</span></h3><p class="hander">Börja med det ni är överens om, och bekräfta att du har hört den andra innan du invänder.</p><p class="varfor">Det är två av fyra grepp i en studie. De som använde greppen bedömdes som mer önskvärda att samarbeta med och mer övertygande.</p><a class="kalla" href="#yeomans-2020">Källa: Yeomans m.fl. (2020)</a></div>
 <div class="utfall rad" data-steg="2" data-liknar="Det här liknar steg 2 av 9: Polarisering och debatt" hidden><h3>Råd när det liknar steg 2<span class="namn">: Polarisering och debatt</span></h3><p class="hander">Fråga vad den andra vill och tänker, i stället för att vässa dina argument.</p><p class="varfor">I ett förhandlingsexperiment nådde 76 % av paren en uppgörelse när den ena tog den andras perspektiv, mot 39 % utan.</p><a class="kalla" href="#galinsky-2008">Källa: Galinsky m.fl. (2008)</a></div>
 <div class="utfall rad" data-steg="3" data-liknar="Det här liknar steg 3 av 9: Handling i stället för ord" hidden><h3>Råd när det liknar steg 3<span class="namn">: Handling i stället för ord</span></h3><p class="hander">Ta upp det nu, med den det gäller. Vänta inte ut det.</p><p class="varfor">Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, genom att undvika eller ge efter. Studien visar samband, inte orsak.</p><a class="kalla" href="#dijkstra-2009">Källa: Dijkstra m.fl. (2009)</a></div>

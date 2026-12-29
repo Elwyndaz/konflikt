@@ -10,7 +10,7 @@ Varje rad bär också en dold COinS-span (`span.Z3988`) med författare, titel, 
 
 Överst på sidan ligger övningen "Vad gör du?" (sedan 2026-12-29): en påhittad konflikt i fyra lägen, ett per tidig tröskel i Glasls trappa (bild 14), med tre svar i varje. Ett svar visar vad som händer, varför, och länkar till källans rad i tabellen. Inget svar märks som rätt eller fel, och inget sparas eller skickas.
 
-Efter övningen kommer "Var står din egen konflikt?" (sedan 2026-12-29), om besökarens eget fall: sex kryssrutor, en per steg 1 till 6 i Glasls trappa. Det högsta krysset avgör vilket steg som markeras och vilket råd som visas, med källa. Texten säger alltid "liknar", aldrig "är": trappan är en karta, inte en diagnos. Steg 7 till 9 har inga egna kryss, därför säger steg 6 "eller längre". Inget sparas, skickas eller läggs i adressen.
+Efter övningen kommer "Var står din egen konflikt?" (sedan 2026-12-29), om besökarens eget fall: sex kryssrutor, en per steg 1 till 6 i Glasls trappa. Det högsta krysset avgör vilket steg som markeras och vilket råd som visas, med källa. Texten säger alltid "liknar", aldrig "är": trappan är en karta, inte en diagnos. Steg 7 till 9 har inga egna kryss, därför säger steg 6 "eller längre". Under 900 px ligger rådet nedanför kryssen, och länken "Läs rådet" går dit. Inget sparas, skickas eller läggs i adressen.
 
 Sedan följer en nedladdningsruta: deltagarna hämtar bildspelet därifrån.
 

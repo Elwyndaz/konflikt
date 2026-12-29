@@ -190,3 +190,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-29. Ny del efter övningen, se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. `sources.json`, bildspelet och övningens repliker är orörda. `og.png` är omtagen. Val som gjordes: råden för steg 5 och 6 nämner även högre chef, eftersom den närmaste chefen kan vara motparten, och en rad säger att tecknen är omskrivna efter Jordan (u.å.).
 
 Verifierat: `build.py` PASS (42 rader) och AssertionError vid okänd källa, `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS, WebKit och Firefox PASS, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px. Inte prövat: riktig iPhone, riktig skärmläsare. Öppet för Patrik: placering och ton.
+
+## Prövning av "Var står din egen konflikt?" 2026-12-29, grenen `forska4-prov/2026-12-29` (klar)
+
+reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Ett fel rättat: i mobil syntes inte att det fanns ett råd, nu finns länken "Läs rådet". Detaljer i `BACKLOG.md` under samma rubrik.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan. Inte prövat: riktig iPhone, riktig skärmläsare.
