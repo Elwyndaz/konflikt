@@ -126,6 +126,27 @@ ovning.addEventListener('click', (e) => {
   rubrik.scrollIntoView({ block: 'nearest' });
 });
 
+// Din egen konflikt: det högsta ikryssade steget gäller, även om lägre rutor är tomma. Alla råd ligger färdiga i HTML:en.
+const kryssform = /** @type {HTMLFormElement} */ (document.querySelector('.egen'));
+const liknar = /** @type {HTMLElement} */ (kryssform.querySelector('.liknar'));
+const liknarTom = liknar.textContent;
+const visaSteg = () => {
+  const steg = /** @type {HTMLInputElement | undefined} */ ([...kryssform.querySelectorAll('input:checked')].at(-1))?.value;
+  for (const li of kryssform.querySelectorAll('.trappa li')) {
+    if (li.textContent === steg) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  }
+  let text = liknarTom;
+  for (const r of /** @type {NodeListOf<HTMLElement>} */ (kryssform.querySelectorAll('.rad'))) {
+    r.hidden = r.dataset.steg !== steg;
+    if (!r.hidden) text = r.dataset.liknar ?? '';
+  }
+  // Bara vid ändring: annars läser skärmläsaren upp samma steg igen när ett lägre kryss sätts.
+  if (liknar.textContent !== text) liknar.textContent = text;
+};
+kryssform.addEventListener('change', visaSteg);
+kryssform.addEventListener('reset', () => setTimeout(visaSteg)); // reset körs innan rutorna töms
+kryssform.addEventListener('submit', (e) => e.preventDefault()); // Enter i en ruta skickar annars formuläret och laddar om sidan
+
 // Utfallet ska synas direkt: svaret ovanför stängs och drar sidan uppåt, och längst ner öppnas utfallet under kanten.
 // toggle bubblar inte, därför fångas den på vägen ner.
 ovning.addEventListener('toggle', (e) => {

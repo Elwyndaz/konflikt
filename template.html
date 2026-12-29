@@ -71,6 +71,30 @@
   .lage-nav{grid-column:2}
   .lage.slut>*{grid-column:1/-1}
 }
+/* Din egen konflikt: trappan ligger före kryssen, så att steget syns flytta sig i mobil utan att rulla. */
+.egen{display:grid;gap:22px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
+.egen .trappa{margin-top:0}
+/* Plats för två rader från början: annars hoppar kryssen under fingret när texten växer. */
+.liknar{margin-top:12px;min-height:2.7em;font-family:var(--serif);font-size:21px;line-height:1.35}
+.egen fieldset{border:0}
+.egen legend{padding-bottom:12px;font-weight:600}
+.egen label{display:flex;gap:14px;min-height:44px;padding:11px 0;border-top:1px solid var(--linje);line-height:1.5;cursor:pointer;transition:color var(--t)}
+.egen legend+label{border-top-color:var(--black)}
+.egen label:last-child{border-bottom:1px solid var(--linje)}
+.egen input{flex-shrink:0;width:20px;height:20px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+@media(hover:hover){.egen label:hover{color:var(--accent)}}
+.rad{margin-bottom:0}
+.rad h3{margin-bottom:6px;font:500 14px/1.4 var(--sans);color:var(--brod)}
+.rad .kalla{margin-right:22px}
+.rad .namn{display:none}
+.egen-fot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:var(--brod)}
+@media(min-width:900px){
+  .egen{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}
+  .egen fieldset{grid-area:1/2/3/3}
+  /* Rådet når ner bredvid foten: annars flyttar sig Börja om när rådet byter längd. */
+  .rad-plats{grid-row:2/4}
+  .egen-fot{grid-area:3/2}
+}
 .forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px;color:var(--brod)}
 .forklaring li{display:flex;align-items:center;gap:8px}
 .hamta{margin-top:44px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
@@ -171,8 +195,8 @@
 #status.fel{position:fixed;z-index:10;left:16px;right:16px;bottom:16px;width:fit-content;height:auto;margin:0 auto;padding:12px 18px;clip-path:none;white-space:normal;font-size:15px;color:var(--papper);background:var(--black);border:1px solid var(--papper)}
 @media print{#status.fel{display:none}}
 </style>
-<!-- Utan skript: alla lägen på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav{display:none}</style></noscript>
+<!-- Utan skript: alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}</style></noscript>
 </head>
 <body>
 
@@ -188,13 +212,36 @@
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; {{checked}}</p>
     <h1>Källor och läsordning</h1>
     <p class="ingress">{{n}} texter bakom ett föredrag om konflikter på jobbet, och en kort övning där du prövar dig själv.</p>
-    <p class="hopp"><a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
+    <p class="hopp"><a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
 
   <section id="ovning" class="ovning" aria-labelledby="ovning-rubrik">
     <h2 id="ovning-rubrik">Vad gör du?</h2>
     <p class="inledning">Du och Kim planerar höstens kursprogram och är oense. Fyra lägen, tre svar i varje. Välj det du själv skulle göra och se vad som händer. Exemplet är påhittat, råden kommer ur källorna.</p>
 {{ovning}}
+  </section>
+
+  <section id="din-konflikt" class="ovning" aria-labelledby="din-konflikt-rubrik">
+    <h2 id="din-konflikt-rubrik">Var står din egen konflikt?</h2>
+    <p class="inledning">Tänk på en konflikt på jobbet och kryssa i det som har hänt. Inget sparas eller skickas.</p>
+    <!-- autocomplete=off: annars kan webbläsaren återställa kryssen vid omladdning, fast trappan är tom. -->
+    <form class="egen" autocomplete="off">
+      <div class="laget">
+{{trappa}}
+        <p class="liknar" role="status">Kryssa i det som har hänt.</p>
+      </div>
+      <fieldset>
+        <legend>Vad har hänt?</legend>
+{{kryss}}
+      </fieldset>
+      <div class="rad-plats">
+{{rad}}
+      </div>
+      <div class="egen-fot">
+        <button type="reset" class="btn-outline">Börja om</button>
+        <p>Trappan är en karta, inte en diagnos. Tecknen är omskrivna efter <a href="#jordan-ua" class="inline-link">Jordan (u.å.)</a>.</p>
+      </div>
+    </form>
   </section>
 
   <div class="hamta" id="bildspel">

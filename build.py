@@ -113,9 +113,23 @@ ths = "".join(
 legend = "".join(f'<li><span class="grupp grupp-{k.lower()}">{k}</span> {v}</li>' for k, v in GROUPS.items())
 
 
+def trappa_html(steg=None):
+    """Glasls nio steg som stapelrad, med ett steg markerat eller inget."""
+    return ('<ol class="trappa" aria-label="Glasls konflikttrappa">'
+            + "".join(f'<li style="--steg:{s}"{" aria-current=" + chr(34) + "step" + chr(34) if s == steg else ""}>{s}</li>' for s in range(1, 10)) + "</ol>")
+
+
+def rad_html(e):
+    """Rådet för ett steg i "Var står din egen konflikt?". data-liknar är statusradens text: liknar, aldrig är."""
+    langre = " eller längre" if e["steg"] == 6 else ""  # steg 7 till 9 har inga egna kryss
+    lank = f'<a class="kalla" href="{escape(e["lank"]["url"])}" rel="noopener">{escape(e["lank"]["text"])}</a>' if "lank" in e else ""
+    return (f'<div class="utfall rad" data-steg="{e["steg"]}" data-liknar="Det här liknar steg {e["steg"]} av 9{langre}: {escape(e["namn"])}" hidden>'
+            f'<h3>Råd när det liknar steg {e["steg"]}{langre}<span class="namn">: {escape(e["namn"])}</span></h3><p class="hander">{escape(e["rad"])}</p>'
+            f'<p class="varfor">{escape(e["varfor"])}</p><a class="kalla" href="#{e["kalla"]}">Källa: {escape(ids[e["kalla"]])}</a>{lank}</div>')
+
+
 def lage_html(i, l):
     """Ett läge i övningen. Svaren är <details> med samma name: webbläsaren stänger det förra när nästa öppnas."""
-    trappa = "".join(f'<li style="--steg:{s}"{" aria-current=" + chr(34) + "step" + chr(34) if s == l["steg"] else ""}>{s}</li>' for s in range(1, 10))
     svar = "\n".join(
         f'<details name="lage-{i}"><summary>{escape(s["svar"])}</summary><div class="utfall"><p class="hander">{escape(s["hander"])}</p>'
         f'<p class="varfor">{escape(s["varfor"])}</p><a class="kalla" href="#{s["kalla"]}">Källa: {escape(ids[s["kalla"]])}</a></div></details>'
@@ -123,7 +137,7 @@ def lage_html(i, l):
     bakat = f'<button type="button" class="btn-outline" data-till="lage-{i - 1}">Föregående</button>' if i > 1 else ""
     framat = f'<button type="button" class="btn-primary" data-till="lage-{i + 1}">{"Nästa läge" if i < 4 else "Fyra saker att ta med"}</button>'
     return (f'<div class="lage" id="lage-{i}"{" hidden" if i > 1 else ""}><div><h3 tabindex="-1">Läge {i} av 4</h3>'
-            f'<ol class="trappa" aria-label="Glasls konflikttrappa">{trappa}</ol>'
+            f'{trappa_html(l["steg"])}'
             f'<p class="steg"><b>Steg {l["steg"]} av 9: {escape(l["namn"])}</b><br>Tröskeln till steg {l["steg"] + 1}: {escape(l["troskel"])}</p>'
             f'<p class="situation">{escape(l["situation"])}</p><p class="fraga">{escape(l["fraga"])}</p></div>'
             f'<div class="svar">{svar}</div><p class="lage-nav">{bakat}{framat}</p></div>')
@@ -132,17 +146,23 @@ def lage_html(i, l):
 ovn = json.loads((ROOT / "ovning.json").read_text(encoding="utf-8"))
 assert chr(0x2014) not in json.dumps(ovn, ensure_ascii=False), "ovning.json: tankstreck"
 assert len(ovn["lagen"]) == 4 and all(len(l["svar"]) == 3 for l in ovn["lagen"]), "ovning.json: ska vara 4 lägen med 3 svar"
-okand = {s["kalla"] for l in ovn["lagen"] for s in l["svar"]} - ids.keys()
+assert [e["steg"] for e in ovn["egen"]] == [1, 2, 3, 4, 5, 6], "ovning.json: egen ska ha steg 1 till 6 i ordning"
+assert all(e["lank"]["url"].startswith("https://") for e in ovn["egen"] if "lank" in e), "ovning.json: länk utan https"
+okand = {s["kalla"] for l in ovn["lagen"] for s in l["svar"]} | {e["kalla"] for e in ovn["egen"]}
+okand -= ids.keys()
 assert not okand, f"ovning.json: källan finns inte i tabellen: {okand}"
 ovning = "\n".join(lage_html(i, l) for i, l in enumerate(ovn["lagen"], 1)) + (
     '\n<div class="lage slut" id="lage-5" hidden><div><h3 tabindex="-1">Fyra saker att ta med</h3><ul class="ta-med">'
     + "".join(f"<li>{escape(p)}</li>" for p in ovn["slut"])
-    + '</ul><p class="karta">Trappan är en karta, inte en diagnos. <a href="#bildspel" class="inline-link">Hämta bildspelet</a></p></div>'
+    + '</ul><p class="karta">Trappan är en karta, inte en diagnos. <a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hämta bildspelet</a></p></div>'
     '<p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-4">Föregående</button>'
     '<button type="button" class="btn-primary" data-till="lage-1" data-borja-om>Börja om</button></p></div>')
 
+kryss = "\n".join(f'<label><input type="checkbox" value="{e["steg"]}"> <span>{escape(e["tecken"])}</span></label>' for e in ovn["egen"])
+rad = "\n".join(rad_html(e) for e in ovn["egen"])
+
 page = (ROOT / "template.html").read_text(encoding="utf-8")
-for key, val in {"{{ths}}": ths, "{{rows}}": "\n".join(out), "{{legend}}": legend, "{{ovning}}": ovning, "{{n}}": str(len(rows)), "{{checked}}": f'<span class="datum">{CHECKED}</span>',
+for key, val in {"{{ths}}": ths, "{{rows}}": "\n".join(out), "{{legend}}": legend, "{{ovning}}": ovning, "{{trappa}}": trappa_html(), "{{kryss}}": kryss, "{{rad}}": rad, "{{n}}": str(len(rows)), "{{checked}}": f'<span class="datum">{CHECKED}</span>',
                  # Cloudflare framför Pages cachar app.js i 4 timmar: innehållshash i adressen, så en ändring når fram direkt.
                  "{{appv}}": hashlib.sha256((ROOT / "app.js").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]}.items():
     assert key in page, f"mallen saknar {key}"

@@ -109,6 +109,60 @@
       ]
     }
   ],
+  "egen": [
+    {
+      "steg": 1,
+      "namn": "Hårdnande ståndpunkter",
+      "tecken": "Vi har låst oss vid varsin ståndpunkt, och samma irritation kommer tillbaka.",
+      "rad": "Börja med det ni är överens om, och bekräfta att du har hört den andra innan du invänder.",
+      "varfor": "Det är två av fyra grepp i en studie. De som använde greppen bedömdes som mer önskvärda att samarbeta med och mer övertygande.",
+      "kalla": "yeomans-2020"
+    },
+    {
+      "steg": 2,
+      "namn": "Polarisering och debatt",
+      "tecken": "Samtalen har blivit debatter där det gäller att få rätt.",
+      "rad": "Fråga vad den andra vill och tänker, i stället för att vässa dina argument.",
+      "varfor": "I ett förhandlingsexperiment nådde 76 % av paren en uppgörelse när den ena tog den andras perspektiv, mot 39 % utan.",
+      "kalla": "galinsky-2008"
+    },
+    {
+      "steg": 3,
+      "namn": "Handling i stället för ord",
+      "tecken": "Någon har gått vidare på egen hand utan att fråga den andra.",
+      "rad": "Ta upp det nu, med den det gäller. Vänta inte ut det.",
+      "varfor": "Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, genom att undvika eller ge efter. Studien visar samband, inte orsak.",
+      "kalla": "dijkstra-2009"
+    },
+    {
+      "steg": 4,
+      "namn": "Värnad image och koalitioner",
+      "tecken": "Det kommer ironi eller antydningar om personen, eller så samlar någon allierade.",
+      "rad": "Prata i enrum, inte inför gruppen. Hjälper det inte, gå till chefen.",
+      "varfor": "När det har blivit personligt kan det förvärra konflikten att ventilera öppet i gruppen.",
+      "kalla": "jehn-bendersky-2003"
+    },
+    {
+      "steg": 5,
+      "namn": "Ansiktsförlust",
+      "tecken": "Någon har med avsikt hängts ut eller kränkts inför andra.",
+      "rad": "Ta hjälp. Berätta för närmaste chef vad som har hänt, eller för högre chef om det inte går att gå till den närmaste.",
+      "varfor": "Det är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling. Skyddsombudet är alltid en möjlig väg.",
+      "kalla": "arbetsmiljoverket-2023"
+    },
+    {
+      "steg": 6,
+      "namn": "Strategiska hot",
+      "tecken": "Det har kommit hot eller ultimatum.",
+      "rad": "Försök inte lösa det här på egen hand. Vänd dig till närmaste chef, högre chef eller skyddsombudet nu. Vid akut fara, ring 112.",
+      "varfor": "Chef eller skyddsombud är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling. Nödnumret 112 är till för fara för liv, egendom eller miljö.",
+      "kalla": "arbetsmiljoverket-2023",
+      "lank": {
+        "text": "SOS Alarm om 112",
+        "url": "https://www.sosalarm.se/112-och-andra-viktiga-nummer/viktiga-nummer/112/"
+      }
+    }
+  ],
   "slut": [
     "Fråga om det gäller saken eller personen.",
     "Känn igen trösklarna tidigt, och vänta inte.",

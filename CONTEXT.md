@@ -10,7 +10,9 @@ Varje rad bär också en dold COinS-span (`span.Z3988`) med författare, titel, 
 
 Överst på sidan ligger övningen "Vad gör du?" (sedan 2026-12-29): en påhittad konflikt i fyra lägen, ett per tidig tröskel i Glasls trappa (bild 14), med tre svar i varje. Ett svar visar vad som händer, varför, och länkar till källans rad i tabellen. Inget svar märks som rätt eller fel, och inget sparas eller skickas.
 
-Under övningen ligger en nedladdningsruta: deltagarna hämtar bildspelet därifrån.
+Efter övningen kommer "Var står din egen konflikt?" (sedan 2026-12-29), om besökarens eget fall: sex kryssrutor, en per steg 1 till 6 i Glasls trappa. Det högsta krysset avgör vilket steg som markeras och vilket råd som visas, med källa. Texten säger alltid "liknar", aldrig "är": trappan är en karta, inte en diagnos. Steg 7 till 9 har inga egna kryss, därför säger steg 6 "eller längre". Inget sparas, skickas eller läggs i adressen.
+
+Sedan följer en nedladdningsruta: deltagarna hämtar bildspelet därifrån.
 
 Repot är också minnet inför nästa liknande uppdrag: arbetssättet står i `AGENTS.md`.
 
@@ -25,12 +27,12 @@ Bildspelet låg tidigare bara i arbetsmappen. Patrik beslöt 2026-09-21 att publ
 | Fil | Roll |
 |---|---|
 | `sources.json` | Enda källan till datat. En post per text, i läsordning. |
-| `ovning.json` | Övningens text: fyra lägen och de fyra slutpunkterna. `kalla` är ett rad-id i tabellen. |
+| `ovning.json` | Övningens text: fyra lägen (`lagen`) och de fyra slutpunkterna (`slut`), och `egen`: tecken, råd, varför och källa för steg 1 till 6 i "Var står din egen konflikt?" (`lank` är en valfri extra länk). `kalla` är ett rad-id i tabellen. |
 | `template.html` | Sidan med platshållare (`{{rows}}` med flera) och tabellens CSS. |
 | `build.py` | `sources.json` + `ovning.json` + `template.html` -> `index.html`. Validerar datat med `assert`. |
 | `index.html` | Byggd fil, incheckad eftersom Pages serverar repot rakt av. Redigera aldrig för hand. |
-| `app.js` | Sortering, kopiering och byte av läge i övningen, ren JS med `// @ts-check`. |
-| `check_page.js` | Prövar den byggda sidan i Chromium: övningen, sortering, kopiering, mobilbredd. |
+| `app.js` | Sortering, kopiering, byte av läge i övningen och kryssen i "Var står din egen konflikt?", ren JS med `// @ts-check`. |
+| `check_page.js` | Prövar den byggda sidan i Chromium: övningen, din egen konflikt, sortering, kopiering, mobilbredd. |
 | `refresh.py` | Körs för hand. Frågar Crossref och OpenAlex om varje DOI: FAIL vid indragen källa, annars nya citeringar, `oa`-länkar och `CHECKED`. Skriver ut var APA-posterna skiljer sig från Crossref. |
 | `check_refresh.py` | Provkör `refresh.py` utan nät i en tillfällig kopia: rätt fält skrivs, och inget skrivs vid indragen källa eller nätfel. |
 | `konfliktkompetens.pptx` | Bildspelet som deltagarna laddar ner. Kopia av arbetsmappens `Konfliktkompetens_f_r_ABF_Sverige_v3.pptx`, byt ut den filen här när den ändras. Sedan 2026-10-06 skiljer den sig från v3: årtalet i källraden på bild 24 (2014, v3 har 2006), och sedan källkontrollen 2026-11-04 bild 4 till 10, 13, 15, 22, 26, 28, 31 och 35 (se `BACKLOG.md`). |
@@ -46,7 +48,7 @@ Löptext och parentes räknas fram i `build.py` ur `cite` och `ar`: `&` blir `oc
 
 ## Design
 
-Sidan länkar `/style.css` från orgutveckling.se (repot `elwyndaz.github.io`) och ärver färger, typsnitt, sidhuvud och `.page-head`. Typsnitten kommer från sajtens `/fonts/fonts.css`, aldrig från Google Fonts: integritetspolicyn lovar det. Bara övningen, tabellen och reservtypsnitten (`size-adjust`, mot kolumnhopp) stilas lokalt, i `template.html`. Ändras sajtens tokens följer sidan med av sig själv. Sorteringsmönstret (`aria-sort` på `th`, knapp i rubriken) kommer från `CellarTable` i repot `flaskor`.
+Sidan länkar `/style.css` från orgutveckling.se (repot `elwyndaz.github.io`) och ärver färger, typsnitt, sidhuvud och `.page-head`. Typsnitten kommer från sajtens `/fonts/fonts.css`, aldrig från Google Fonts: integritetspolicyn lovar det. Bara övningen, din egen konflikt, tabellen och reservtypsnitten (`size-adjust`, mot kolumnhopp) stilas lokalt, i `template.html`. Ändras sajtens tokens följer sidan med av sig själv. Sorteringsmönstret (`aria-sort` på `th`, knapp i rubriken) kommer från `CellarTable` i repot `flaskor`.
 
 ## Hosting och synlighet
 

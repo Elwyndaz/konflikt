@@ -365,8 +365,8 @@ const FILES = {
       }), 'jordan-ua syns märkt');
       await o.close();
     }
-    expect('källänkar utan rad i tabellen', await page.evaluate(() => [...document.querySelectorAll('.ovning .kalla')].map((a) => a.getAttribute('href') ?? '').filter((h) => !document.querySelector('tbody tr' + h)).join()), '');
-    expect('antal källänkar', await page.locator('.ovning .kalla').count(), 12);
+    expect('källänkar utan rad i tabellen', await page.evaluate(() => [...document.querySelectorAll('.ovning .kalla[href^="#"]')].map((a) => a.getAttribute('href') ?? '').filter((h) => !document.querySelector('tbody tr' + h)).join()), '');
+    expect('antal källänkar', await page.locator('#ovning .kalla').count(), 12);
     // Utan skript ska allt gå att läsa, utan döda knappar.
     const utanJs = await prov({ viewport: { width: 393, height: 800 }, javaScriptEnabled: false });
     expect('lägen utan skript', `${await synliga(utanJs)} ${await utanJs.locator('.lage-nav:visible').count()}`, 'lage-1,lage-2,lage-3,lage-4,lage-5 0');
@@ -380,6 +380,101 @@ const FILES = {
     await o.emulateMedia({ media: 'print' });
     expect('övningen i utskrift', await o.locator('.ovning:visible, .hopp:visible').count(), 0);
     await o.close();
+  }
+
+  // "Var står din egen konflikt?": högsta krysset styr trappan, statusraden och rådet.
+  if (!(await page.locator('#din-konflikt').count())) errors.push('din egen konflikt saknas på sidan');
+  else {
+    const egen = ovn.egen;
+    const liknar = (/** @type {number} */ n) => `Det här liknar steg ${n} av 9${n === 6 ? ' eller längre' : ''}: ${egen[n - 1].namn}`;
+    /** Vad besökaren ser: markerat steg, statusraden och synliga råd. */
+    const lage = (/** @type {any} */ sida) => sida.evaluate(() => {
+      const s = /** @type {Element} */ (document.querySelector('#din-konflikt'));
+      return [[...s.querySelectorAll('[aria-current=step]')].map((l) => l.textContent).join('+') || '-', s.querySelector('.liknar')?.textContent,
+        [...s.querySelectorAll('.rad')].filter((r) => r.getClientRects().length).map((r) => r.querySelector('.hander')?.textContent).join('+') || '-'].join(' | ');
+    });
+    const tomt = '- | Kryssa i det som har hänt. | -';
+    const vid = (/** @type {number} */ n) => `${n} | ${liknar(n)} | ${egen[n - 1].rad}`;
+    for (const width of [320, 393, 1280]) {
+      const d = await prov({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+      const ruta = (/** @type {number} */ n) => d.locator('#din-konflikt label').nth(n - 1);
+      const las = async (/** @type {string} */ vad, /** @type {string} */ vantat) => expect(`${vad} vid ${width}px`, await lage(d), vantat);
+      expect(`hopplänken vid ${width}px`, await d.locator('.hopp a').first().getAttribute('href'), '#din-konflikt');
+      await d.locator('.hopp a').first().click();
+      await las('inget ikryssat', tomt);
+      // Trappan, statusraden och ruta 1 ska rymmas i fönstret samtidigt, och raderna får inte hoppa när statusraden växer.
+      const plats = () => d.evaluate(() => {
+        const q = (/** @type {string} */ v) => /** @type {Element} */ (document.querySelector('#din-konflikt ' + v)).getBoundingClientRect();
+        const huvud = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        return { syns: q('.trappa').top >= huvud && q('label').bottom <= innerHeight, y: Math.round(q('label').top + scrollY), rullat: scrollY };
+      });
+      const fore = await plats();
+      const anrop = /** @type {string[]} */ ([]);
+      d.on('request', (/** @type {any} */ r) => anrop.push(r.url()));
+      await ruta(1).click();
+      await las('kryss 1', vid(1));
+      const efter = await plats();
+      expect(`trappan och ruta 1 syns ihop vid ${width}px`, efter.syns, true);
+      await ruta(4).click();
+      await las('kryss 1 och 4', vid(4));
+      await ruta(2).click();
+      await las('kryss 1, 2 och 4', vid(4));
+      const sist = await plats();
+      expect(`rutorna och rullningen står still vid ${width}px`, Math.abs(sist.y - fore.y) <= 1 && Math.abs(sist.rullat - fore.rullat) <= 1, true);
+      await ruta(2).click();
+      await ruta(4).click();
+      await las('bort med 4', vid(1));
+      await ruta(1).click();
+      await las('allt urkryssat', tomt);
+      const knappY = () => d.locator('#din-konflikt button').evaluate((/** @type {Element} */ b) => Math.round(b.getBoundingClientRect().top + scrollY));
+      const knappTom = await knappY();
+      await ruta(6).click();
+      await las('bara kryss 6', vid(6));
+      if (width >= 900) expect('Börja om flyttar sig när rådet visas', Math.abs(await knappY() - knappTom) <= 1, true);
+      expect(`112 och länken vid ${width}px`, await d.locator('.rad:visible').evaluate((/** @type {Element} */ r) => `${r.textContent?.includes('ring 112')} ${r.querySelector('a[href^="https://www.sosalarm.se/"]') !== null}`), 'true true');
+      expect(`rader under 44 px vid ${width}px`, await d.locator('#din-konflikt label, #din-konflikt button, #din-konflikt .kalla:visible').evaluateAll((/** @type {Element[]} */ l) => l.filter((x) => x.getBoundingClientRect().height < 44).length), 0);
+      expect(`sidrullning med kryss vid ${width}px`, await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await d.locator('#din-konflikt button').click();
+      await d.waitForTimeout(50);
+      await las('Börja om', tomt);
+      expect(`ikryssat efter Börja om vid ${width}px`, await d.locator('#din-konflikt input:checked').count(), 0);
+      // Bara tangentbord: mellanslag kryssar, fokus står kvar, och Enter laddar inte om sidan.
+      await d.locator('#din-konflikt input').nth(4).focus();
+      await d.keyboard.press('Space');
+      await las('mellanslag på ruta 5', vid(5));
+      await d.keyboard.press('Enter');
+      await d.waitForTimeout(100);
+      await las('Enter i ruta 5', vid(5));
+      expect(`fokus kvar vid ${width}px`, await d.evaluate(() => /** @type {any} */ (document.activeElement)?.value), '5');
+      expect(`anrop, adress och lagring vid ${width}px`, `${anrop.join()} ${d.url()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' http://localhost/konflikt/#din-konflikt 0');
+      // Källänken efter sortering, och bakåt igen med kryssen kvar.
+      await d.locator('thead').getByRole('button', { name: 'Citeringar', exact: true }).click();
+      await d.evaluate(() => document.querySelector('.tabellram')?.scrollTo(0, 3000));
+      await d.locator('.rad:visible .kalla').first().click();
+      expect(`rådets källänk vid ${width}px`, await d.evaluate(() => {
+        const c = /** @type {HTMLTableRowElement | null} */ (document.querySelector('tr:target'))?.cells[0], q = c?.getBoundingClientRect();
+        return !!c && !!q && c.contains(document.elementFromPoint(q.left + q.width / 2, q.top + 6)) ? c.parentElement?.id : 'dold';
+      }), egen[4].kalla);
+      await d.goBack();
+      await las('bakåt från källan', vid(5));
+      await d.reload();
+      await las('omladdning', tomt);
+      expect(`ikryssat efter omladdning vid ${width}px`, await d.locator('#din-konflikt input:checked').count(), 0);
+      await d.close();
+    }
+    const utan = await prov({ viewport: { width: 393, height: 800 }, javaScriptEnabled: false });
+    expect('råd med stegnamn utan skript', await utan.locator('.rad .namn:visible').count(), 6);
+    expect('döda delar utan skript', await utan.locator('#din-konflikt button:visible, #din-konflikt .liknar:visible').count(), 0);
+    await utan.close();
+    const f = await prov({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
+    await f.locator('#din-konflikt label').first().click();
+    expect('markerat steg i tvingade färger', await f.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('#din-konflikt .trappa li')].map((l) => getComputedStyle(l).backgroundColor);
+      return a !== b;
+    }), true);
+    await f.emulateMedia({ media: 'print' });
+    expect('din egen konflikt i utskrift', await f.locator('#din-konflikt:visible').count(), 0);
+    await f.close();
   }
 
   // Med sajtens typsnitt, 700 ms sena som på ett första besök: inga anrop till andra domäner (integritetspolicyn), och
@@ -422,6 +517,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: övning, sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: övning, egen konflikt, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();

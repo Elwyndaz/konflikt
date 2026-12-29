@@ -71,6 +71,30 @@
   .lage-nav{grid-column:2}
   .lage.slut>*{grid-column:1/-1}
 }
+/* Din egen konflikt: trappan ligger före kryssen, så att steget syns flytta sig i mobil utan att rulla. */
+.egen{display:grid;gap:22px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
+.egen .trappa{margin-top:0}
+/* Plats för två rader från början: annars hoppar kryssen under fingret när texten växer. */
+.liknar{margin-top:12px;min-height:2.7em;font-family:var(--serif);font-size:21px;line-height:1.35}
+.egen fieldset{border:0}
+.egen legend{padding-bottom:12px;font-weight:600}
+.egen label{display:flex;gap:14px;min-height:44px;padding:11px 0;border-top:1px solid var(--linje);line-height:1.5;cursor:pointer;transition:color var(--t)}
+.egen legend+label{border-top-color:var(--black)}
+.egen label:last-child{border-bottom:1px solid var(--linje)}
+.egen input{flex-shrink:0;width:20px;height:20px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+@media(hover:hover){.egen label:hover{color:var(--accent)}}
+.rad{margin-bottom:0}
+.rad h3{margin-bottom:6px;font:500 14px/1.4 var(--sans);color:var(--brod)}
+.rad .kalla{margin-right:22px}
+.rad .namn{display:none}
+.egen-fot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:var(--brod)}
+@media(min-width:900px){
+  .egen{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}
+  .egen fieldset{grid-area:1/2/3/3}
+  /* Rådet når ner bredvid foten: annars flyttar sig Börja om när rådet byter längd. */
+  .rad-plats{grid-row:2/4}
+  .egen-fot{grid-area:3/2}
+}
 .forklaring{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px;color:var(--brod)}
 .forklaring li{display:flex;align-items:center;gap:8px}
 .hamta{margin-top:44px;padding:18px 22px;border:1px solid var(--linje);background:var(--papper-mork);max-width:72ch}
@@ -171,8 +195,8 @@
 #status.fel{position:fixed;z-index:10;left:16px;right:16px;bottom:16px;width:fit-content;height:auto;margin:0 auto;padding:12px 18px;clip-path:none;white-space:normal;font-size:15px;color:var(--papper);background:var(--black);border:1px solid var(--papper)}
 @media print{#status.fel{display:none}}
 </style>
-<!-- Utan skript: alla lägen på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav{display:none}</style></noscript>
+<!-- Utan skript: alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}</style></noscript>
 </head>
 <body>
 
@@ -188,7 +212,7 @@
     <p class="eyebrow">Arbetsmaterial &middot; Konflikthantering &middot; <span class="datum">2026-12-03</span></p>
     <h1>Källor och läsordning</h1>
     <p class="ingress">42 texter bakom ett föredrag om konflikter på jobbet, och en kort övning där du prövar dig själv.</p>
-    <p class="hopp"><a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
+    <p class="hopp"><a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hoppa till bildspelet</a> <a href="#kallor" class="inline-link">Hoppa till källorna</a></p>
   </div>
 
   <section id="ovning" class="ovning" aria-labelledby="ovning-rubrik">
@@ -206,7 +230,40 @@
 <div class="lage" id="lage-4" hidden><div><h3 tabindex="-1">Läge 4 av 4</h3><ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2">2</li><li style="--steg:3">3</li><li style="--steg:4" aria-current="step">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol><p class="steg"><b>Steg 4 av 9: Värnad image och koalitioner</b><br>Tröskeln till steg 5: offentlig kränkning</p><p class="situation">Kim har mejlat hela kontoret att du ”alltid mörkar” och inte går att lita på. Du har redan försökt prata med Kim två gånger.</p><p class="fraga">Vad gör du?</p></div><div class="svar"><details name="lage-4"><summary>Svarar alla med din version.</summary><div class="utfall"><p class="hander">Tråden växer hela eftermiddagen.</p><p class="varfor">När någons anseende kränks inför andra går konflikten mot steg 5. Enligt trappan leder en ansiktsförlust till motangrepp.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details>
 <details name="lage-4"><summary>Berättar för närmaste chef vad som har hänt och ber om hjälp.</summary><div class="utfall"><p class="hander">Chefen pratar med er var för sig och säger att sådana mejl ska upphöra.</p><p class="varfor">Det är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling: närmaste chef när ni inte har rett ut det själva, högre chef om det inte går att gå till den närmaste. Skyddsombudet är alltid en möjlig väg.</p><a class="kalla" href="#arbetsmiljoverket-2023">Källa: Arbetsmiljöverket (2023)</a></div></details>
 <details name="lage-4"><summary>Samlar de kollegor som håller med dig.</summary><div class="utfall"><p class="hander">Nu är det två läger på kontoret.</p><p class="varfor">Att söka allierade är typiskt för steg 4. Sakfrågan sjunker undan.</p><a class="kalla" href="#jordan-ua">Källa: Jordan (u.å.)</a></div></details></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-3">Föregående</button><button type="button" class="btn-primary" data-till="lage-5">Fyra saker att ta med</button></p></div>
-<div class="lage slut" id="lage-5" hidden><div><h3 tabindex="-1">Fyra saker att ta med</h3><ul class="ta-med"><li>Fråga om det gäller saken eller personen.</li><li>Känn igen trösklarna tidigt, och vänta inte.</li><li>Bekräfta innan du invänder.</li><li>Bestäm i lugnt läge hur ni hanterar oenighet, och vart man vänder sig.</li></ul><p class="karta">Trappan är en karta, inte en diagnos. <a href="#bildspel" class="inline-link">Hämta bildspelet</a></p></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-4">Föregående</button><button type="button" class="btn-primary" data-till="lage-1" data-borja-om>Börja om</button></p></div>
+<div class="lage slut" id="lage-5" hidden><div><h3 tabindex="-1">Fyra saker att ta med</h3><ul class="ta-med"><li>Fråga om det gäller saken eller personen.</li><li>Känn igen trösklarna tidigt, och vänta inte.</li><li>Bekräfta innan du invänder.</li><li>Bestäm i lugnt läge hur ni hanterar oenighet, och vart man vänder sig.</li></ul><p class="karta">Trappan är en karta, inte en diagnos. <a href="#din-konflikt" class="inline-link">Var står din egen konflikt?</a> <a href="#bildspel" class="inline-link">Hämta bildspelet</a></p></div><p class="lage-nav"><button type="button" class="btn-outline" data-till="lage-4">Föregående</button><button type="button" class="btn-primary" data-till="lage-1" data-borja-om>Börja om</button></p></div>
+  </section>
+
+  <section id="din-konflikt" class="ovning" aria-labelledby="din-konflikt-rubrik">
+    <h2 id="din-konflikt-rubrik">Var står din egen konflikt?</h2>
+    <p class="inledning">Tänk på en konflikt på jobbet och kryssa i det som har hänt. Inget sparas eller skickas.</p>
+    <!-- autocomplete=off: annars kan webbläsaren återställa kryssen vid omladdning, fast trappan är tom. -->
+    <form class="egen" autocomplete="off">
+      <div class="laget">
+<ol class="trappa" aria-label="Glasls konflikttrappa"><li style="--steg:1">1</li><li style="--steg:2">2</li><li style="--steg:3">3</li><li style="--steg:4">4</li><li style="--steg:5">5</li><li style="--steg:6">6</li><li style="--steg:7">7</li><li style="--steg:8">8</li><li style="--steg:9">9</li></ol>
+        <p class="liknar" role="status">Kryssa i det som har hänt.</p>
+      </div>
+      <fieldset>
+        <legend>Vad har hänt?</legend>
+<label><input type="checkbox" value="1"> <span>Vi har låst oss vid varsin ståndpunkt, och samma irritation kommer tillbaka.</span></label>
+<label><input type="checkbox" value="2"> <span>Samtalen har blivit debatter där det gäller att få rätt.</span></label>
+<label><input type="checkbox" value="3"> <span>Någon har gått vidare på egen hand utan att fråga den andra.</span></label>
+<label><input type="checkbox" value="4"> <span>Det kommer ironi eller antydningar om personen, eller så samlar någon allierade.</span></label>
+<label><input type="checkbox" value="5"> <span>Någon har med avsikt hängts ut eller kränkts inför andra.</span></label>
+<label><input type="checkbox" value="6"> <span>Det har kommit hot eller ultimatum.</span></label>
+      </fieldset>
+      <div class="rad-plats">
+<div class="utfall rad" data-steg="1" data-liknar="Det här liknar steg 1 av 9: Hårdnande ståndpunkter" hidden><h3>Råd när det liknar steg 1<span class="namn">: Hårdnande ståndpunkter</span></h3><p class="hander">Börja med det ni är överens om, och bekräfta att du har hört den andra innan du invänder.</p><p class="varfor">Det är två av fyra grepp i en studie. De som använde greppen bedömdes som mer önskvärda att samarbeta med och mer övertygande.</p><a class="kalla" href="#yeomans-2020">Källa: Yeomans m.fl. (2020)</a></div>
+<div class="utfall rad" data-steg="2" data-liknar="Det här liknar steg 2 av 9: Polarisering och debatt" hidden><h3>Råd när det liknar steg 2<span class="namn">: Polarisering och debatt</span></h3><p class="hander">Fråga vad den andra vill och tänker, i stället för att vässa dina argument.</p><p class="varfor">I ett förhandlingsexperiment nådde 76 % av paren en uppgörelse när den ena tog den andras perspektiv, mot 39 % utan.</p><a class="kalla" href="#galinsky-2008">Källa: Galinsky m.fl. (2008)</a></div>
+<div class="utfall rad" data-steg="3" data-liknar="Det här liknar steg 3 av 9: Handling i stället för ord" hidden><h3>Råd när det liknar steg 3<span class="namn">: Handling i stället för ord</span></h3><p class="hander">Ta upp det nu, med den det gäller. Vänta inte ut det.</p><p class="varfor">Konflikt hängde ihop med utmattning framför allt när den hanterades passivt, genom att undvika eller ge efter. Studien visar samband, inte orsak.</p><a class="kalla" href="#dijkstra-2009">Källa: Dijkstra m.fl. (2009)</a></div>
+<div class="utfall rad" data-steg="4" data-liknar="Det här liknar steg 4 av 9: Värnad image och koalitioner" hidden><h3>Råd när det liknar steg 4<span class="namn">: Värnad image och koalitioner</span></h3><p class="hander">Prata i enrum, inte inför gruppen. Hjälper det inte, gå till chefen.</p><p class="varfor">När det har blivit personligt kan det förvärra konflikten att ventilera öppet i gruppen.</p><a class="kalla" href="#jehn-bendersky-2003">Källa: Jehn och Bendersky (2003)</a></div>
+<div class="utfall rad" data-steg="5" data-liknar="Det här liknar steg 5 av 9: Ansiktsförlust" hidden><h3>Råd när det liknar steg 5<span class="namn">: Ansiktsförlust</span></h3><p class="hander">Ta hjälp. Berätta för närmaste chef vad som har hänt, eller för högre chef om det inte går att gå till den närmaste.</p><p class="varfor">Det är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling. Skyddsombudet är alltid en möjlig väg.</p><a class="kalla" href="#arbetsmiljoverket-2023">Källa: Arbetsmiljöverket (2023)</a></div>
+<div class="utfall rad" data-steg="6" data-liknar="Det här liknar steg 6 av 9 eller längre: Strategiska hot" hidden><h3>Råd när det liknar steg 6 eller längre<span class="namn">: Strategiska hot</span></h3><p class="hander">Försök inte lösa det här på egen hand. Vänd dig till närmaste chef, högre chef eller skyddsombudet nu. Vid akut fara, ring 112.</p><p class="varfor">Chef eller skyddsombud är vägen i Arbetsmiljöverkets allmänna råd om kränkande särbehandling. Nödnumret 112 är till för fara för liv, egendom eller miljö.</p><a class="kalla" href="#arbetsmiljoverket-2023">Källa: Arbetsmiljöverket (2023)</a><a class="kalla" href="https://www.sosalarm.se/112-och-andra-viktiga-nummer/viktiga-nummer/112/" rel="noopener">SOS Alarm om 112</a></div>
+      </div>
+      <div class="egen-fot">
+        <button type="reset" class="btn-outline">Börja om</button>
+        <p>Trappan är en karta, inte en diagnos. Tecknen är omskrivna efter <a href="#jordan-ua" class="inline-link">Jordan (u.å.)</a>.</p>
+      </div>
+    </form>
   </section>
 
   <div class="hamta" id="bildspel">
@@ -282,6 +339,6 @@
 </div>
 </main>
 
-<script src="app.js?v=d81df458"></script>
+<script src="app.js?v=d441b9eb"></script>
 </body>
 </html>

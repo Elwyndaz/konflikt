@@ -90,6 +90,16 @@
 
 Gruppfiltret A till D, som också föreslogs, står redan under Sidan.
 
+## Var står din egen konflikt?
+
+- [x] `[P2]` **Byggd 2026-12-29:** besökaren kryssar i vad som har hänt i sin egen konflikt och ser vilket steg i trappan det liknar, med ett råd och en källa. Text i `ovning.json` under `egen`. Kontrollerat: de sex tecknen mot Jordans PDF (s. 1 till 10, lästa som bilder), råden mot bildspelets formuleringar (inte mot artiklarna), 112 mot SOS Alarms sida ("fara för liv, egendom eller miljö"). `check_page.js` vid 320, 393 och 1280 px: högsta krysset gäller, ett råd i taget, Börja om, mellanslag och Enter, trappan och ruta 1 i samma fönster, rutorna hoppar inte, tryckytor 44 px, källänk och bakåt, omladdning, inga anrop och ingen lagring, utan skript, tvingade färger, utskrift. Testet fäller på den gamla sidan. Samma kontroller PASS i WebKit och Firefox. axe-core 0 fel vid 393 och 1280 px.
+- [x] `[P3]` **2026-12-29, hittat under bygget:** Enter i en kryssruta kan skicka ett formulär utan skicka-knapp och ladda om sidan. `app.js` stoppar det. "Börja om" flyttade sig 53 px vid 1280 px när ett längre råd visades, nu står den still, med test.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** ska delen ligga efter övningen, som nu, eller före? Länken till den står först under ingressen.
+- [ ] `[P3]` **Patriks val, 2026-12-29:** är tonen i de sex tecknen och råden rätt? Texten byts i `ovning.json`.
+- [ ] `[P3]` `needs-triage` Förbered samtalet: besökaren fyller i tre korta fält och får en inledning enligt Yeomans grepp att kopiera. Naturligt nästa steg, men kräver att man skriver innan något händer.
+
+Prövat och bortvalt: ett test av personlig konfliktstil. TKI är upphovsrättsskyddat, ett eget test vore oprövat, och resultatet säger inte vad man ska göra. Kort i mobil och arbetsbladet med nio områden föreslogs igen och står redan under Övningen.
+
 ## Granskning 2026-10-06
 
 Fynd från den automatiska sviten (aifabriken `tools/audit-suite.ts`: headers, npm audit, secrets, Actions, markup, axe). Mätvärdena står som `(automated)`-rader under `## Audits` i CONTEXT.md.
