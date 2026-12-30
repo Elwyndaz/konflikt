@@ -232,3 +232,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-30. Funktionen använd som besökare och diffen läst av en annan agent än den som byggde. Fyra fel rättade: tipsen syntes inte efter "Se en för hård öppning", mjuka uttryck fick tips, dåtid missades, och knappen kunde skriva över text i äldre webbläsare. Detaljer i `BACKLOG.md` under Tio minuter före samtalet.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Skärmdumpar sedda vid 393 och 1280 px. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare, en riktig äldre Firefox (bara sidan med `:has()` bortplockat).
+
+## Vad gäller samtalet? 2026-12-30, grenen `forska16/2026-12-30` (klar)
+
+reviewedAt: 2026-12-30. Ny funktion överst i "Tio minuter före samtalet", se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. `sources.json`, bildspelet och ordtipsens regler är orörda, `og.png` är omtagen. Val som gjordes: `exempel` och `hard` flyttade från fälten till lägena, så att varje text står på ett ställe. Ingressen nämner inte längre "Öva på svaret" och ordtipsen: vid 320 px fick första fältet annars inte plats i fönstret, hopplänken finns kvar och tipset förklarar sig självt.
+
+Verifierat: `build.py` PASS (42 rader) och AssertionError vid fem inlagda datafel, `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, WebKit och Firefox PASS, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px med första och sista läget valt. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: tonen i de sex lägena och knappnamnen.

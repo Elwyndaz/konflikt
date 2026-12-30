@@ -196,6 +196,26 @@ provaHard.addEventListener('click', () => {
   falten[0].parentElement?.scrollIntoView(); // överst: tipset under fältet ska synas, även med tangentbordet uppe
 });
 
+// Vad samtalet gäller: byter exemplet, ledtexterna och den hårda öppningen, aldrig det besökaren själv har skrivit.
+const situationsknappar = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.situationer button'));
+/** @param {HTMLElement} vald */
+const visaSituation = (vald) => {
+  for (const k of situationsknappar) k.setAttribute('aria-pressed', String(k === vald));
+  /** @type {string[]} */
+  const mjuka = JSON.parse(vald.dataset.exempel ?? '');
+  /** @type {string[]} */
+  const harda = JSON.parse(vald.dataset.hard ?? '');
+  falten.forEach((t, i) => {
+    // Värdet före data-hard: annars ser en påhittad hård mening ut som besökarens egen och tappar märkningen "Exempel".
+    if (t.value && t.value === t.dataset.hard) t.value = harda[i];
+    t.dataset.hard = harda[i];
+    t.placeholder = mjuka[i];
+    exempel[i].textContent = `${t.dataset.start} ${mjuka[i]}.`;
+  });
+  visaOppning();
+};
+for (const k of situationsknappar) k.addEventListener('click', () => visaSituation(k));
+
 const stor = /** @type {HTMLDialogElement} */ (document.getElementById('stor'));
 const visaStort = /** @type {HTMLElement} */ (document.getElementById('visa-stort'));
 visaStort.addEventListener('click', () => {

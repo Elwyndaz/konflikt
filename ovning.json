@@ -167,27 +167,117 @@
     "falt": [
       {
         "start": "Jag förstår att",
-        "hjalp": "Hur ser det ut från den andras håll?",
-        "exempel": "du har haft mycket att göra i höst",
-        "hard": "du är slarvig ibland"
+        "hjalp": "Hur ser det ut från den andras håll?"
       },
       {
         "start": "Jag har sett att",
-        "hjalp": "Vad har hänt? Det du har sett, inte hur personen är.",
-        "exempel": "rapporten har kommit in sent tre gånger",
-        "hard": "du aldrig lämnar rapporten i tid"
+        "hjalp": "Vad har hänt? Det du har sett, inte hur personen är."
       },
       {
         "start": "För mig betyder det att",
-        "hjalp": "Vad blir följden för dig eller arbetet?",
-        "exempel": "jag måste svara kunden utan siffror",
-        "hard": "du inte bryr dig om oss andra"
+        "hjalp": "Vad blir följden för dig eller arbetet?"
       },
       {
         "start": "Jag skulle vilja att vi",
-        "hjalp": "Vad vill du att ni kommer fram till i dag?",
-        "exempel": "bestämmer en dag som håller",
-        "hard": "slutar ha det så här"
+        "hjalp": "Vad vill du att ni kommer fram till i dag?"
+      }
+    ],
+    "situationer": [
+      {
+        "id": "sent",
+        "knapp": "Något blir sent",
+        "exempel": [
+          "du har haft mycket att göra i höst",
+          "rapporten har kommit in sent tre gånger",
+          "jag måste svara kunden utan siffror",
+          "bestämmer en dag som håller"
+        ],
+        "hard": [
+          "du är slarvig ibland",
+          "du aldrig lämnar rapporten i tid",
+          "du inte bryr dig om oss andra",
+          "slutar ha det så här"
+        ]
+      },
+      {
+        "id": "ton",
+        "knapp": "Hård ton",
+        "exempel": [
+          "du vill att det ska gå fort när vi har mycket att göra",
+          "du höjde rösten mot två kollegor på mötet i tisdags",
+          "jag får lägga tid på att reda ut vad som sades",
+          "kommer överens om hur vi säger ifrån på möten"
+        ],
+        "hard": [
+          "du är otrevlig ibland",
+          "du alltid höjer rösten på mötena",
+          "du struntar i hur andra mår",
+          "får ett slut på det här"
+        ]
+      },
+      {
+        "id": "ansvar",
+        "knapp": "Oklart ansvar",
+        "exempel": [
+          "du räknade med att jag skulle göra kundlistan",
+          "kundlistan har legat orörd i två veckor",
+          "jag inte vet vad jag ska svara när kunden ringer",
+          "skriver ner vem som gör vad"
+        ],
+        "hard": [
+          "du är oansvarig",
+          "du aldrig tar tag i kundlistan",
+          "du struntar i vad vi har sagt",
+          "får ordning på det här någon gång"
+        ]
+      },
+      {
+        "id": "borda",
+        "knapp": "Ojämnt fördelat",
+        "exempel": [
+          "du också har mycket att göra",
+          "jag har tagit fyra av de fem senaste kvällspassen",
+          "jag inte hinner med mina egna kunder",
+          "gör ett schema för resten av månaden"
+        ],
+        "hard": [
+          "du är lat",
+          "du aldrig tar kvällspassen",
+          "du inte bryr dig om hur jag har det",
+          "börjar dela lika nu"
+        ]
+      },
+      {
+        "id": "beslut",
+        "knapp": "Beslut utan mig",
+        "exempel": [
+          "du behövde ett snabbt besked",
+          "programmet gick till tryck innan jag hade sett det",
+          "jag får svara för något som jag inte har varit med och bestämt",
+          "bestämmer vilka beslut vi tar tillsammans"
+        ],
+        "hard": [
+          "du är respektlös",
+          "du alltid bestämmer själv",
+          "du gjorde det med flit",
+          "slipper ha det så här"
+        ]
+      },
+      {
+        "id": "tva",
+        "knapp": "Två i konflikt",
+        "exempel": [
+          "du har försökt få samarbetet med din kollega att fungera",
+          "du och din kollega har slutat svara på varandras mejl",
+          "jag inte vet om kunden har fått rätt besked",
+          "hittar ett sätt för er två att lämna över arbete"
+        ],
+        "hard": [
+          "ni är omöjliga",
+          "ni alltid bråkar",
+          "ni struntar i oss andra",
+          "slutar upp med det här"
+        ]
       }
     ],
     "ordtips": [

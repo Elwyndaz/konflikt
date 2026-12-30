@@ -105,7 +105,7 @@
 /* Tio minuter före samtalet: fyra meningar till vänster, den färdiga öppningen till höger (under i mobil). */
 .trygg{margin-top:6px;max-width:72ch;color:var(--brod)}
 .forbered{display:grid;grid-template-columns:minmax(0,1fr);gap:36px clamp(32px,5vw,72px);margin-top:26px;max-width:1240px}
-.forbered h3,#stor h3{font:500 16px/1.4 var(--sans)}
+.valj-situation h3,.forbered h3,#stor h3{font:500 16px/1.4 var(--sans)}
 .mening{border-top:1px solid var(--linje);padding:14px 0 18px}
 .skriv-rad+.mening{border-top-color:var(--black)}
 /* Knappen delar rad med rubriken och behåller sin plats när den döljs: annars hoppar fältet man just börjat skriva i. */
@@ -138,6 +138,11 @@
 /* Sajtens svarta hovring såg ut som ett val. Utan @media(hover): sajtens regel gäller även på pekskärm. */
 .reaktioner [aria-pressed=false]:hover{color:var(--accent);background:transparent}
 @media(forced-colors:active){.reaktioner [aria-pressed=true]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
+/* Vad gäller samtalet? Samma knappar som reaktionerna, sex i rad när det finns plats. */
+.valj-situation{margin-top:16px}
+.situationer{grid-template-columns:repeat(2,1fr);margin:10px 0 0}
+.valj-situation+.forbered{margin-top:22px}
+@media(min-width:900px){.situationer{grid-template-columns:repeat(6,1fr);max-width:1240px}}
 .ova-du .nar{margin-bottom:6px}
 .reaktion .fraga{margin:14px 0 10px}
 .reaktion~.varfor{margin-top:14px}
@@ -258,7 +263,7 @@
 @media print{#status.fel{display:none}}
 </style>
 <!-- Utan skript: exemplet på en öppning, alla lägen och alla råd på en gång, utan knappar som inte gör något. -->
-<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}#oppning-form,.forbered-knappar,#oppning .inledning,.ova-du,.reaktioner{display:none}.reaktion[hidden],.reaktion .namn{display:block}.reaktion{margin-top:22px}</style></noscript>
+<noscript><style>.lage[hidden]{display:grid}.lage-nav,.liknar,.egen .till-rad,.egen [type=reset]{display:none}.rad[hidden]{display:block}.rad+.rad{margin-top:22px}.rad .namn{display:inline}#oppning-form,.forbered-knappar,#oppning .inledning,.ova-du,.reaktioner,.valj-situation{display:none}.reaktion[hidden],.reaktion .namn{display:block}.reaktion{margin-top:22px}</style></noscript>
 </head>
 <body>
 
@@ -279,7 +284,7 @@
 
   <section id="oppning" class="ovning" aria-labelledby="oppning-rubrik">
     <h2 id="oppning-rubrik">Tio minuter före samtalet</h2>
-    <p class="inledning">Skriv klart fyra meningar så får du en öppning att säga, och öva sedan på vad den andra kan svara. Skriver du ett ord som lätt låser samtalet får du ett tips. Inget sparas eller skickas.</p>
+    <p class="inledning">Välj vad samtalet gäller och skriv klart fyra meningar, så får du en öppning att säga. Exemplen är påhittade. Inget sparas eller skickas.</p>
     <p class="trygg">Har det kommit hot, eller har någon hängts ut inför andra? Ta hjälp först: vänd dig till närmaste chef, högre chef eller skyddsombudet. Vid akut fara, ring 112.</p>
 {{oppning}}
   </section>

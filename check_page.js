@@ -293,6 +293,8 @@ const FILES = {
 
   // Övningen "Vad gör du?": fyra lägen, tre svar i varje, ett läge i taget.
   const ovn = JSON.parse(fs.readFileSync(path.join(__dirname, 'ovning.json'), 'utf8'));
+  // Första läget är det valda från start: proven nedan läser dess meningar på fälten.
+  for (const [i, f] of ovn.oppning.falt.entries()) { f.exempel = ovn.oppning.situationer[0].exempel[i]; f.hard = ovn.oppning.situationer[0].hard[i]; }
   const prov = async (/** @type {any} */ val) => {
     const sida = await browser.newPage(val);
     sida.on('pageerror', (/** @type {Error} */ e) => errors.push('js-fel i övningen: ' + e.message));
@@ -500,6 +502,95 @@ const FILES = {
     const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
     expect('öppningen utan skript', `${await las(utan, '.forbered')} ${await utan.locator('#oppning textarea:visible, #oppning button:visible, #stor:visible').count()} ${await utan.locator('#oppning .hettar:visible').count()}`, `Exempel: ${exemplet} 0 0`);
     await utan.close();
+  }
+
+  // "Vad gäller samtalet?": sex lägen byter exemplet, ledtexterna, Du-repliken och den hårda öppningen, aldrig egna ord.
+  if (!(await page.locator('.situationer').count())) errors.push('valet av läge saknas på sidan');
+  else {
+    const o = ovn.oppning, s = o.situationer;
+    const hel = (/** @type {string[]} */ slut) => [...slut.map((t, i) => `${o.falt[i].start} ${t}.`), o.fraga].join(' ');
+    /** Vad besökaren ser: vald knapp, öppningen, Du-repliken, ledtexterna och tipsen. */
+    const lage = (/** @type {any} */ sida) => sida.evaluate(() => {
+      const q = (/** @type {string} */ v) => [...document.querySelectorAll(v)];
+      const marke = (/** @type {string} */ v) => (q(v + ' .exempel').some((e) => e.getClientRects().length) ? 'Exempel: ' : '');
+      return [q('.situationer [aria-pressed=true]').map((k) => k.textContent).join('+'), marke('.forbered') + q('#oppning-text p').map((p) => p.textContent).join(' '),
+        marke('.ova-du') + document.getElementById('ova-du')?.textContent, q('#oppning textarea').map((t) => /** @type {HTMLTextAreaElement} */ (t).placeholder).join('/'),
+        q('.ordtips').map((t) => /** @type {HTMLElement} */ (t).dataset.visar?.split(' ')[0] || '-').join()].join(' | ');
+    });
+    const vantat = (/** @type {number} */ n, /** @type {string} */ text, /** @type {string} */ du, tips = '-,-,-,-') => [s[n].knapp, text, du, s[n].exempel.join('/'), tips].join(' | ');
+    const exemplet = (/** @type {number} */ n) => vantat(n, 'Exempel: ' + hel(s[n].exempel), `Exempel: ${o.falt[3].start} ${s[n].exempel[3]}. ${o.fraga}`);
+    const hard = (/** @type {number} */ n, tips = 'etikett,generell,motiv,-') => vantat(n, 'Exempel: ' + hel(s[n].hard), `Exempel: ${o.falt[3].start} ${s[n].hard[3]}. ${o.fraga}`, tips);
+    for (const width of [320, 393, 1280]) {
+      const d = await prov({ viewport: { width, height: 852 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+      const vad = (/** @type {string} */ v) => `läget: ${v} vid ${width}px`;
+      const falt = d.locator('#oppning textarea'), knapp = (/** @type {number} */ n) => d.getByRole('group', { name: 'Vad gäller samtalet?' }).getByRole('button', { name: s[n].knapp, exact: true });
+      const varden = () => falt.evaluateAll((/** @type {HTMLTextAreaElement[]} */ l) => l.map((t) => t.value).join('/'));
+      const borjaOm = async () => { await d.locator('#oppning').getByRole('button', { name: 'Börja om' }).click(); await d.waitForTimeout(50); };
+      const anrop = /** @type {string[]} */ ([]);
+      d.on('request', (/** @type {any} */ q) => anrop.push(q.url()));
+      expect(vad('från start'), await lage(d), exemplet(0));
+      expect(vad('antal knappar'), await d.locator('.situationer button').count(), 6);
+      // Baklänges, så att även det första läget är ett byte.
+      for (const n of [5, 4, 3, 2, 1, 0]) {
+        const plats = () => knapp(n).evaluate((/** @type {Element} */ k) => `${Math.round(k.getBoundingClientRect().top)} ${scrollY}`);
+        await knapp(n).scrollIntoViewIfNeeded();
+        const fore = await plats();
+        await knapp(n).click();
+        expect(vad(s[n].knapp), await lage(d), exemplet(n));
+        expect(vad(`${s[n].knapp}: fokus kvar, inget rullar`), `${await d.evaluate(() => document.activeElement?.textContent)} ${await plats()}`, `${s[n].knapp} ${fore}`);
+      }
+      expect(vad('för små eller brutna knappar'), await d.locator('.situationer button').evaluateAll((/** @type {Element[]} */ l) => l.filter((k) => {
+        const r = document.createRange(), h = k.getBoundingClientRect().height;
+        r.selectNodeContents(k);
+        return h < 44 || h > 48 || r.getClientRects().length !== 1 || k.scrollWidth > k.clientWidth;
+      }).map((k) => k.textContent).join()), '');
+      for (const [n, tangent] of /** @type {[number, string][]} */ ([[1, 'Enter'], [2, 'Space']])) {
+        await knapp(n).focus();
+        await d.keyboard.press(tangent);
+        expect(vad(tangent), `${await lage(d)} ${await d.evaluate(() => document.activeElement?.textContent)}`, `${exemplet(n)} ${s[n].knapp}`);
+      }
+      // Stora vyn och urklippet med tomma fält: valt läges exempel.
+      await d.locator('#visa-stort').click();
+      expect(vad('stora vyn'), await las(d, '#stor'), 'Exempel: ' + hel(s[2].exempel));
+      await d.keyboard.press('Escape');
+      await d.locator('#kopiera-oppning').click();
+      await d.locator('#kopiera-oppning', { hasText: 'Kopierat' }).waitFor();
+      expect(vad('urklippet'), await d.evaluate(() => navigator.clipboard.readText()), hel(s[2].exempel));
+      // Egen text rörs inte, och ett tömt fält ger valt läges exempel tillbaka.
+      const eget = `${o.falt[1].start} mötet blev inställt. ${o.fraga}`;
+      await falt.nth(1).fill('mötet blev inställt');
+      await knapp(4).click();
+      expect(vad('egen text'), `${await lage(d)} ${await varden()}`, `${vantat(4, eget, eget)} /mötet blev inställt//`);
+      await falt.nth(1).fill('');
+      expect(vad('egen text bort'), await lage(d), exemplet(4));
+      // Den hårda öppningen följer läget, utom det fält besökaren har ändrat.
+      await d.locator('#prova-hard').click();
+      expect(vad('hård öppning'), await lage(d), hard(4));
+      for (const n of [5, 0, 1, 2, 3]) {
+        await knapp(n).click();
+        expect(vad(`hård öppning, ${s[n].knapp}`), `${await lage(d)} ${await varden()}`, `${hard(n)} ${s[n].hard.join('/')}`);
+      }
+      await falt.nth(1).fill('mötet blev inställt');
+      await knapp(5).click();
+      const blandat = s[5].hard.with(1, 'mötet blev inställt');
+      expect(vad('hård öppning, ett fält ändrat'), `${await lage(d)} ${await varden()}`, `${vantat(5, 'Exempel: ' + hel(blandat), `Exempel: ${o.falt[3].start} ${blandat[3]}. ${o.fraga}`, 'etikett,-,motiv,-')} ${blandat.join('/')}`);
+      await borjaOm();
+      expect(vad('Börja om behåller läget'), `${await lage(d)} ${await varden()}`, `${exemplet(5)} ///`);
+      expect(vad('sidrullning'), await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      expect(vad('anrop, adress och lagring'), `${anrop.join()} ${d.url()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' http://localhost/konflikt/ 0');
+      await d.reload();
+      expect(vad('omladdning'), await lage(d), exemplet(0));
+      await d.close();
+    }
+    const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
+    expect('läget utan skript', await utan.locator('.valj-situation:visible, .situationer button:visible').count(), 0);
+    await utan.close();
+    const f = await prov({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
+    expect('valt läge i tvingade färger', await f.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('.situationer button')].map((k) => getComputedStyle(k).backgroundColor);
+      return a !== b;
+    }), true);
+    await f.close();
   }
 
   // Ordtipsen: ett ord som brukar låsa samtalet får en anmärkning under fältet. Öppningen själv ändras aldrig.
@@ -860,6 +951,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, ordtips, öva på svaret, övning, egen konflikt, sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, val av läge, ordtips, öva på svaret, övning, egen konflikt, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();
