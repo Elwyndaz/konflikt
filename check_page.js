@@ -383,15 +383,15 @@ const FILES = {
   }
 
   // "Tio minuter före samtalet": fyra meningar blir en öppning. Texten kan gälla en namngiven medarbetare: inget får lämna sidan.
+  /** Det besökaren ser i sektionen eller den stora vyn: märkningen Exempel och meningarna. */
+  const las = (/** @type {any} */ sida, /** @type {string} */ var_) => sida.locator(var_).evaluate((/** @type {Element} */ r) =>
+    ([...r.querySelectorAll('.exempel')].some((e) => e.getClientRects().length) ? 'Exempel: ' : '') + [...(r.querySelector('.oppning-text')?.children ?? [])].map((p) => p.textContent).join(' '));
   if (!(await page.locator('#oppning').count())) errors.push('öppningen saknas på sidan');
   else {
     const o = ovn.oppning;
     const mening = (/** @type {number} */ i, /** @type {string} */ slut) => `${o.falt[i].start} ${slut}.`;
     const exemplet = [...o.falt.map((/** @type {any} */ f, /** @type {number} */ i) => mening(i, f.exempel)), o.fraga].join(' ');
     expect('exemplet i ovning.json', exemplet, 'Jag förstår att du har haft mycket att göra i höst. Jag har sett att rapporten har kommit in sent tre gånger. För mig betyder det att jag måste svara kunden utan siffror. Jag skulle vilja att vi bestämmer en dag som håller. Hur ser du på det?');
-    /** Det besökaren ser i sektionen eller den stora vyn: märkningen Exempel och meningarna. */
-    const las = (/** @type {any} */ sida, /** @type {string} */ var_) => sida.locator(var_).evaluate((/** @type {Element} */ r) =>
-      ([...r.querySelectorAll('.exempel')].some((e) => e.getClientRects().length) ? 'Exempel: ' : '') + [...(r.querySelector('.oppning-text')?.children ?? [])].map((p) => p.textContent).join(' '));
     for (const width of [320, 393, 1280]) {
       const d = await prov({ viewport: { width, height: 852 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
       const falt = d.locator('#oppning textarea');
@@ -500,6 +500,100 @@ const FILES = {
     const utan = await prov({ viewport: { width: 393, height: 852 }, javaScriptEnabled: false });
     expect('öppningen utan skript', `${await las(utan, '.forbered')} ${await utan.locator('#oppning textarea:visible, #oppning button:visible, #stor:visible').count()} ${await utan.locator('#oppning .hettar:visible').count()}`, `Exempel: ${exemplet} 0 0`);
     await utan.close();
+  }
+
+  // Ordtipsen: ett ord som brukar låsa samtalet får en anmärkning under fältet. Öppningen själv ändras aldrig.
+  if (!(await page.locator('#prova-hard').count())) errors.push('ordtipsen saknas på sidan');
+  else {
+    const o = ovn.oppning;
+    /** Typ och citerat ord för varje fält, så som besökaren ser dem. */
+    const tips = (/** @type {any} */ sida) => sida.locator('.ordtips').evaluateAll((/** @type {HTMLElement[]} */ l) =>
+      l.map((x) => x.getClientRects().length && x.innerText.trim() ? `${x.dataset.visar?.split(' ')[0]}:${x.querySelector('.ord')?.textContent}` : '-').join(' | '));
+    const ETT = ['-', '-', '-', '-'];
+    const vantat = (/** @type {number} */ falt, /** @type {string} */ v) => ETT.map((x, i) => (i === falt - 1 ? v : x)).join(' | ');
+    for (const width of [320, 393, 1280]) {
+      const d = await prov({ viewport: { width, height: 852 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+      const vad = (/** @type {string} */ v) => `ordtips: ${v} vid ${width}px`;
+      const falt = d.locator('#oppning textarea'), knapp = d.locator('#prova-hard');
+      const anrop = /** @type {string[]} */ ([]);
+      d.on('request', (/** @type {any} */ q) => anrop.push(q.url()));
+      for (const [nr, skrivet, v] of /** @type {[number, string, string][]} */ ([
+        [2, 'du aldrig lämnar rapporten i tid', 'generell:aldrig'], [2, 'ALDRIG', 'generell:ALDRIG'], [2, 'det är sent hela\n tiden', 'generell:hela tiden'], [3, 'jag jämt får vänta', 'generell:jämt'],
+        [2, 'Du är alltid så slarvig', 'etikett:Du är alltid så slarvig'], [2, 'du alltid är slarvig', 'etikett:du alltid är slarvig'], [2, 'ni är\n lata', 'etikett:ni är lata'], [4, 'slutar säga att du är jättejobbig', 'etikett:du är jättejobbig'],
+        [3, 'du inte bryr dig om oss andra', 'motiv:inte bryr dig'], [2, 'du struntar i mina mejl', 'motiv:du struntar i'], [2, 'du kom sent med flit, som alltid', 'motiv:med flit'],
+        // Inkännande, önskan, känsla, någon annan och ord som bara liknar: inget tips.
+        [1, 'du aldrig får lugn och ro', '-'], [4, 'alltid säger till i tid', '-'], [2, 'du är sen', '-'], [1, 'du är trött och ledsen', '-'], [3, 'situationen är jobbig', '-'],
+        [1, 'du tycker att jag är dryg', '-'], [1, 'du tycker att han är jobbig', '-'], [2, 'du är latinlärare', '-'], [2, 'ojämt fördelat arbete', '-'], [2, 'du är inte slarvig', '-'], [3, 'jag struntar i lunchen', '-'], [2, ' \n ', '-'],
+      ])) {
+        await falt.nth(nr - 1).fill(skrivet);
+        expect(vad(`fält ${nr} ${JSON.stringify(skrivet)}`), await tips(d), vantat(nr, v));
+        await falt.nth(nr - 1).fill('');
+      }
+      for (const [i, f] of o.falt.entries()) await falt.nth(i).fill(f.exempel);
+      expect(vad('sidans egna exempel'), await tips(d), ETT.join(' | '));
+
+      // Skrivet tangent för tangent: tipset sätts en gång, försvinner med ordet, och inget flyttar sig när man går till nästa fält.
+      await falt.nth(1).fill('');
+      await d.evaluate(() => {
+        const w = /** @type {any} */ (window);
+        w.byten = 0;
+        new MutationObserver(() => { w.byten++; }).observe(/** @type {Element} */ (document.getElementById('tips-2')), { childList: true });
+      });
+      await falt.nth(1).pressSequentially('du aldrig svarar <img src=x onerror="window.elak=1">');
+      expect(vad('antal uppdateringar medan man skriver'), await d.evaluate(() => /** @type {any} */ (window).byten), 1);
+      const text = await d.locator('#tips-2').innerText(), g = o.ordtips[2];
+      expect(vad('hela tipset'), text.replace(/\s+/g, ' ').trim(), `Du skrev ”aldrig”. ${g.text} Till exempel: ”${o.falt[1].start} ${g.exempel[2]}.” ${g.lank.text}`);
+      expect(vad('källan öppnas i ny flik, uppmärkning körs inte'), `${await d.locator('#tips-2 a').getAttribute('target')} ${await d.evaluate(() => document.querySelectorAll('#oppning img').length + Number('elak' in window))}`, '_blank 0');
+      const y3 = () => falt.nth(2).evaluate((/** @type {Element} */ t) => Math.round(t.getBoundingClientRect().top + scrollY));
+      const fore = await y3();
+      await falt.nth(2).focus();
+      expect(vad('nästa fält ligger stilla vid fokusbyte'), await y3(), fore);
+      await falt.nth(1).fill('du svarar sent');
+      expect(vad('ordet borta'), await tips(d), ETT.join(' | '));
+      await falt.nth(1).fill('å'.repeat(150) + ' aldrig');
+      expect(vad('långt ord, sidrullning'), `${await tips(d)} ${await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth)}`, `${vantat(2, 'generell:aldrig')} true`);
+
+      // Den hårda öppningen: bara när allt är tomt, tänder tips i fält 1 till 3 och är märkt som exempel tills allt är ändrat.
+      const synlig = () => knapp.isVisible();
+      expect(vad('knappen när något är skrivet'), await synlig(), false);
+      await d.locator('#oppning').getByRole('button', { name: 'Börja om' }).click();
+      await d.waitForTimeout(50);
+      expect(vad('Börja om'), `${await synlig()} ${await tips(d)}`, `true ${ETT.join(' | ')}`);
+      const y1 = () => falt.nth(0).evaluate((/** @type {Element} */ t) => Math.round(t.getBoundingClientRect().top + scrollY));
+      const utan = await y1();
+      await falt.nth(0).fill('d');
+      await d.waitForTimeout(50);
+      expect(vad('fältet ligger stilla när knappen döljs'), `${await synlig()} ${await y1()}`, `false ${utan}`);
+      await falt.nth(0).fill('');
+      await d.waitForTimeout(50);
+      await knapp.focus();
+      await d.keyboard.press('Enter');
+      await d.waitForTimeout(50);
+      const hard = 'etikett:du är slarvig | generell:aldrig | motiv:inte bryr dig | -';
+      expect(vad('en hård öppning'), `${await synlig()} ${await d.evaluate(() => document.activeElement?.id)} ${await tips(d)}`, `false mening-1 ${hard}`);
+      const harda = [...o.falt.map((/** @type {any} */ f) => `${f.start} ${f.hard}.`), o.fraga].join(' ');
+      expect(vad('hård öppning märkt som exempel'), await las(d, '.forbered'), 'Exempel: ' + harda);
+      await d.locator('#visa-stort').click();
+      expect(vad('stora vyn utan tips'), `${await las(d, '#stor')} ${await d.locator('#stor .ordtips, #stor template').count()}`, `Exempel: ${harda} 0`);
+      await d.keyboard.press('Escape');
+      await d.locator('#kopiera-oppning').click();
+      await d.locator('#kopiera-oppning', { hasText: 'Kopierat' }).waitFor();
+      expect(vad('urklippet utan tips'), await d.evaluate(() => navigator.clipboard.readText()), harda);
+      expect(vad('ytor under 44 px'), await d.locator('.ordtips a').evaluateAll((/** @type {Element[]} */ l) => l.filter((e) => e.getBoundingClientRect().height < 44).length), 0);
+      expect(vad('sidrullning med tre tips'), await d.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      // Källraden i tabellen och tillbaka: texten är kvar.
+      await d.locator('#tips-3 a').click();
+      expect(vad('källraden'), await d.evaluate(() => document.querySelector('tr:target')?.id), 'kennedy-pronin-2008');
+      await d.goBack();
+      expect(vad('bakåt från källan'), await tips(d), hard);
+      for (const [i, f] of o.falt.entries()) {
+        await falt.nth(i).fill(f.exempel);
+        expect(vad(`Exempel efter ${i + 1} ändrade`), (await las(d, '.forbered')).startsWith('Exempel: '), i < 3);
+      }
+      expect(vad('allt uppmjukat'), await tips(d), ETT.join(' | '));
+      expect(vad('anrop och lagring'), `${anrop.join()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' 0');
+      await d.close();
+    }
   }
 
   // "Öva på svaret": den andra reagerar på besökarens egen öppning. Tre reaktioner, tre svar i varje, inget märkt som rätt.
@@ -750,6 +844,6 @@ const FILES = {
   if (!(cls < 0.03)) errors.push(`CLS ${cls.toFixed(3)} vid 1440px när typsnitten byts in, taket är 0,03`);
 
   await browser.close();
-  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, öva på svaret, övning, egen konflikt, sortering, kopiering och mobilbredd');
+  console.log(errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS: öppning, ordtips, öva på svaret, övning, egen konflikt, sortering, kopiering och mobilbredd');
   process.exit(errors.length ? 1 : 0);
 })();

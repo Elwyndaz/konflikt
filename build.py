@@ -160,17 +160,34 @@ def ova_html(o):
             '<p class="varfor">Reaktionerna och replikerna är påhittade. Greppen kommer ur källorna.</p></div>')
 
 
+def ordtips_html(o, nr):
+    """Ordtipsen för ett fält, i den ordning de går före varandra. app.js klonar det första vars monster träffar och sätter in ordet."""
+    ut = []
+    for t in o["ordtips"]:
+        if str(nr) not in t["exempel"]:
+            continue
+        # Ny flik: på väg tillbaka från en annan sida kan fälten vara tomma, och inget är sparat.
+        kalla = (f'<a class="kalla" href="{escape(t["lank"]["url"])}" target="_blank" rel="noopener">{escape(t["lank"]["text"])}</a>' if "lank" in t
+                 else f'<a class="kalla" href="#{t["kalla"]}">Källa: {escape(ids[t["kalla"]])}</a>')
+        ut.append(f'<template data-tips="{escape(t["id"])}" data-monster="{escape(t["monster"])}"><p>Du skrev ”<span class="ord"></span>”. {escape(t["text"])}</p>'
+                  f'<p>Till exempel: ”{escape(o["falt"][nr - 1]["start"])} {escape(t["exempel"][str(nr)])}.”</p>{kalla}</template>')
+    return "".join(ut)
+
+
 def oppning_html(o):
     """"Tio minuter före samtalet". Exemplet ligger färdigt i HTML:en, app.js byter ut det mot besökarens egna meningar."""
     falt = "\n".join(
         f'<div class="mening"><label for="mening-{i}">{escape(f["start"])} …</label><p id="hjalp-{i}">{escape(f["hjalp"])}</p>'
         # spellcheck av: webbläsarens utökade stavningskontroll kan skicka texten till en server, och den kan gälla en namngiven medarbetare.
-        f'<textarea id="mening-{i}" rows="2" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="hjalp-{i}" '
-        f'data-start="{escape(f["start"])}" placeholder="{escape(f["exempel"])}"></textarea></div>'
+        f'<textarea id="mening-{i}" rows="2" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="hjalp-{i} tips-{i}" '
+        f'data-start="{escape(f["start"])}" data-hard="{escape(f["hard"])}" placeholder="{escape(f["exempel"])}"></textarea>'
+        # Tom men aldrig dold: en statusrad som visas i samma stund som den fylls läses inte säkert upp.
+        f'<div class="ordtips" id="tips-{i}" role="status"></div>{ordtips_html(o, i)}</div>'
         for i, f in enumerate(o["falt"], 1))
     text = "".join(f'<p>{escape(f["start"])} {escape(f["exempel"])}.</p>' for f in o["falt"]) + f'<p>{escape(o["fraga"])}</p>'
     rubrik = 'Din öppning <span class="exempel">Exempel</span>'
-    return (f'<div class="forbered"><form id="oppning-form" autocomplete="off">{falt}</form>\n'
+    return (f'<div class="forbered"><form id="oppning-form" autocomplete="off"><div class="skriv-rad"><h3>Du skriver</h3>'
+            f'<button type="button" class="btn-outline" id="prova-hard">Se en för hård öppning</button></div>\n{falt}</form>\n'
             f'<div><h3>{rubrik}</h3><div class="oppning-text" id="oppning-text">{text}</div>'
             '<p class="hogt">Säg den högt en gång. Resten av samtalet går inte att skriva i förväg.</p>'
             '<p class="forbered-knappar"><button type="button" class="btn-primary" id="visa-stort">Visa stort</button>'
@@ -201,10 +218,24 @@ assert len(ovn["lagen"]) == 4 and all(len(l["svar"]) == 3 for l in ovn["lagen"])
 assert [e["steg"] for e in ovn["egen"]] == [1, 2, 3, 4, 5, 6], "ovning.json: egen ska ha steg 1 till 6 i ordning"
 assert all(e["lank"]["url"].startswith("https://") for e in ovn["egen"] if "lank" in e), "ovning.json: länk utan https"
 opp = ovn["oppning"]
-assert len(opp["falt"]) == 4 and all(f["start"].strip() and f["exempel"].strip() for f in opp["falt"]), "ovning.json: oppning ska ha 4 fält med start och exempel"
+assert len(opp["falt"]) == 4 and all(f[k].strip() for f in opp["falt"] for k in ("start", "exempel", "hard")), "ovning.json: oppning ska ha 4 fält med start, exempel och hard"
+tips = opp["ordtips"]
+assert len({t["id"] for t in tips}) == 3 == len(tips), "ovning.json: ordtips ska ha 3 typer med egna id"
+assert all(t["exempel"] and set(t["exempel"]) <= set("1234") for t in tips), "ovning.json: ordtips har exempel för fält 1 till 4"
+assert all(("kalla" in t) != ("lank" in t) and t.get("lank", {"url": "https://"})["url"].startswith("https://") for t in tips), "ovning.json: ordtips ska ha antingen kalla eller lank med https"
+
+
+def tips_for(nr, text):
+    """Samma val som i app.js: första typen som träffar i fältet."""
+    return next((t["id"] for t in tips if str(nr) in t["exempel"] and re.search(rf"(?<!\w)(?:{t['monster']})(?!\w)", text, re.I)), None)
+
+
+assert [tips_for(i, f["hard"]) for i, f in enumerate(opp["falt"], 1)] == ["etikett", "generell", "motiv", None], "ovning.json: det hårda exemplet ska tända etikett, generell, motiv och inget"
+egna_ord = [(i, f["exempel"]) for i, f in enumerate(opp["falt"], 1)] + [(int(i), e) for t in tips for i, e in t["exempel"].items()]
+assert not [e for i, e in egna_ord if tips_for(i, e)], "ovning.json: ett exempel på hur man säger det i stället ger självt ett ordtips"
 reaktioner = opp["ova"]["reaktioner"]
 assert len({r["id"] for r in reaktioner}) == 3 == len(reaktioner) and all(len(r["svar"]) == 3 for r in reaktioner), "ovning.json: ova ska ha 3 reaktioner med egna id och 3 svar"
-okand = {s["kalla"] for l in ovn["lagen"] + reaktioner for s in l["svar"]} | {e["kalla"] for e in ovn["egen"] + opp["hettar"] + [opp]}
+okand = {s["kalla"] for l in ovn["lagen"] + reaktioner for s in l["svar"]} | {e["kalla"] for e in ovn["egen"] + opp["hettar"] + [opp] + [t for t in tips if "kalla" in t]}
 okand -= ids.keys()
 assert not okand, f"ovning.json: källan finns inte i tabellen: {okand}"
 ovning = "\n".join(lage_html(i, l) for i, l in enumerate(ovn["lagen"], 1)) + (

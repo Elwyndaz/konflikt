@@ -168,22 +168,66 @@
       {
         "start": "Jag förstår att",
         "hjalp": "Hur ser det ut från den andras håll?",
-        "exempel": "du har haft mycket att göra i höst"
+        "exempel": "du har haft mycket att göra i höst",
+        "hard": "du är slarvig ibland"
       },
       {
         "start": "Jag har sett att",
         "hjalp": "Vad har hänt? Det du har sett, inte hur personen är.",
-        "exempel": "rapporten har kommit in sent tre gånger"
+        "exempel": "rapporten har kommit in sent tre gånger",
+        "hard": "du aldrig lämnar rapporten i tid"
       },
       {
         "start": "För mig betyder det att",
         "hjalp": "Vad blir följden för dig eller arbetet?",
-        "exempel": "jag måste svara kunden utan siffror"
+        "exempel": "jag måste svara kunden utan siffror",
+        "hard": "du inte bryr dig om oss andra"
       },
       {
         "start": "Jag skulle vilja att vi",
         "hjalp": "Vad vill du att ni kommer fram till i dag?",
-        "exempel": "bestämmer en dag som håller"
+        "exempel": "bestämmer en dag som håller",
+        "hard": "slutar ha det så här"
+      }
+    ],
+    "ordtips": [
+      {
+        "id": "etikett",
+        "monster": "(?:du|ni) (?:(?:alltid|ofta|ju|bara|verkligen) )*är (?:(?:så|ju|alltid|ofta|väldigt|för|bara|lite|rätt|ganska|en|ett|verkligen) )*(?:jätte)?(?:lat|slarvig|otrevlig|dryg|arrogant|opålitlig|oansvarig|omöjlig|oprofessionell|negativ|besvärlig|jobbig|hopplös|inkompetent|respektlös|nonchalant|egoistisk|självisk|elak|oengagerad|omotiverad|överkänslig|lättkränkt)[ae]?",
+        "text": "Det beskriver personen och är lätt att höra som kritik. Säg hellre vad som har hänt.",
+        "exempel": {
+          "1": "du har haft mycket att hålla reda på",
+          "2": "mötet började utan dig två gånger",
+          "3": "jag fick göra om listan två gånger",
+          "4": "går igenom det som hände på mötet"
+        },
+        "lank": {
+          "text": "Källa: Rosenberg (2015), s. 26 (engelsk pdf, ny flik)",
+          "url": "https://nonviolentcommunication.com/wp-content/uploads/2025/07/Chapter3NVC3.pdf"
+        }
+      },
+      {
+        "id": "motiv",
+        "monster": "(?:bryr|brydde) (?:dig|er) (?:inte|aldrig)|(?:inte|aldrig) (?:ens )?(?:bryr|brydde) (?:dig|er)|(?:du|ni) (?:(?:bara|ju|helt) )*(?:struntar|struntade|skiter|sket) i|med flit|med vilje",
+        "text": "Det är en gissning om varför. Säg vad som hände och fråga om resten.",
+        "exempel": {
+          "2": "mina två senaste mejl är obesvarade",
+          "3": "jag inte vet vad jag kan räkna med"
+        },
+        "kalla": "kennedy-pronin-2008"
+      },
+      {
+        "id": "generell",
+        "monster": "alltid|aldrig|jämt|ständigt|hela tiden",
+        "text": "Den andra kan svara med ett enda undantag. När hände det senast?",
+        "exempel": {
+          "2": "rapporten kom efter lunch den 3 och den 10",
+          "3": "jag fick vänta i två timmar i måndags"
+        },
+        "lank": {
+          "text": "Källa: Rosenberg (2015), s. 31 (engelsk pdf, ny flik)",
+          "url": "https://nonviolentcommunication.com/wp-content/uploads/2025/07/Chapter3NVC3.pdf"
+        }
       }
     ],
     "fraga": "Hur ser du på det?",

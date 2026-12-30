@@ -138,8 +138,35 @@ const stada = (skrivet, start) => {
     // Mitt i meningen nu. Inte "De": det kan vara ett efternamn, De Geer.
     .replace(/^(?:Jag|Du|Vi|Ni|Han|Hon|Hen|Det|Den|Man)(?= |$)/, (ord) => ord.toLowerCase());
 };
+const falten = [...oppningForm.querySelectorAll('textarea')];
+/**
+ * Ordtipset under fältet: första mallen som träffar. Ordgränsen är skriven så här för att \b inte kan å, ä och ö,
+ * och för att lookbehind stoppar hela skriptet i äldre Safari.
+ * @param {HTMLTextAreaElement} t
+ */
+const visaTips = (t) => {
+  const text = t.value.replace(/\s+/g, ' ');
+  const plats = /** @type {HTMLElement} */ (t.nextElementSibling);
+  let nyckel = '';
+  /** @type {DocumentFragment[]} */
+  const nytt = [];
+  for (const mall of /** @type {NodeListOf<HTMLTemplateElement>} */ (t.parentElement?.querySelectorAll('template') ?? [])) {
+    const ord = new RegExp(`(?:^|[^\\p{L}])(${mall.dataset.monster})(?!\\p{L})`, 'iu').exec(text)?.[1];
+    if (!ord) continue;
+    const tips = /** @type {DocumentFragment} */ (mall.content.cloneNode(true));
+    /** @type {Element} */ (tips.querySelector('.ord')).textContent = ord;
+    nyckel = `${mall.dataset.tips} ${ord}`;
+    nytt.push(tips);
+    break;
+  }
+  // Bara vid ändring: annars läser skärmläsaren upp samma tips vid varje tangent.
+  if ((plats.dataset.visar ?? '') === nyckel) return;
+  plats.dataset.visar = nyckel;
+  plats.replaceChildren(...nytt);
+};
 const visaOppning = () => {
-  const egna = [...oppningForm.querySelectorAll('textarea')].flatMap((t) => {
+  falten.forEach(visaTips);
+  const egna = falten.flatMap((t) => {
     const start = t.dataset.start ?? '', slut = stada(t.value, start);
     if (!slut) return [];
     const p = document.createElement('p');
@@ -148,11 +175,20 @@ const visaOppning = () => {
   });
   oppningText.replaceChildren(...(egna.length ? [...egna, slutfraga] : exempel));
   duSager.textContent = [...oppningText.children].slice(-2).map((p) => p.textContent).join(' ');
-  for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.exempel'))) e.hidden = egna.length > 0;
+  for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.exempel'))) {
+    // Märkningen står kvar så länge något fält är det påhittade hårda exemplet: ingen ska ta det för sin egen öppning.
+    e.hidden = egna.length > 0 && !falten.some((t) => t.value === t.dataset.hard);
+  }
 };
 oppningForm.addEventListener('input', visaOppning);
 visaOppning(); // det som skrevs innan skriptet kom
 oppningForm.addEventListener('reset', () => setTimeout(visaOppning)); // reset körs innan fälten töms
+// Knappen syns bara när alla fält är tomma (CSS), så den kan inte skriva över något.
+document.getElementById('prova-hard')?.addEventListener('click', () => {
+  for (const t of falten) t.value = t.dataset.hard ?? '';
+  visaOppning();
+  falten[0].focus(); // knappen försvinner
+});
 
 const stor = /** @type {HTMLDialogElement} */ (document.getElementById('stor'));
 const visaStort = /** @type {HTMLElement} */ (document.getElementById('visa-stort'));

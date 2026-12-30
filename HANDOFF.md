@@ -4,7 +4,7 @@ status: active
 currentGoal: Källtabellen ska stämma och vara användbar inför föredraget 2026-09-21.
 nextAction: Patrik för över ändringarna i bildspelet till arbetsmappens v3 (P1 under Presentationen i BACKLOG.md).
 blockers: []
-reviewedAt: 2026-12-29
+reviewedAt: 2026-12-30
 ---
 
 # HANDOFF
@@ -220,3 +220,9 @@ Verifierat: `build.py` PASS (42 rader) och AssertionError vid okänd källa, `ts
 reviewedAt: 2026-12-29. Delen använd som besökare och diffen läst av en annan agent än den som byggde. Ett fel rättat: på pekskärm med mus kunde två reaktioner se valda ut. Detaljer i `BACKLOG.md` under Tio minuter före samtalet.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Skärmdumpar sedda vid 393 och 1280 px. Inte prövat: riktig telefon, riktig skärmläsare. Artiklarna bakom Yeomans, Dijkstra och Kluger är inte lästa om.
+
+## Ordtips medan man skriver 2026-12-30, grenen `forska13/2026-12-30` (klar)
+
+reviewedAt: 2026-12-30. Ny funktion i "Tio minuter före samtalet", se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. `sources.json` och bildspelet är orörda, `og.png` är omtagen. Punkten togs i förtid, skälet står i `BACKLOG.md`. Val som gjordes: varje tips har en egen exempelmening per fält, så att den går att läsa efter fältets start. Bara "du" och "ni" räknas som etikett, eftersom "du tycker att han är jobbig" är inkännande. Knappen delar rad med den nya rubriken "Du skriver" och behåller sin plats när den döljs, annars hoppar fältet man skriver i. Rosenberg-länken öppnas i ny flik, eftersom inget är sparat.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS, WebKit och Firefox utan fel, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: tonen, ordlistan och om boken ska in i tabellen.
