@@ -169,7 +169,7 @@ def ordtips_html(o, nr):
         # Ny flik: på väg tillbaka från en annan sida kan fälten vara tomma, och inget är sparat.
         kalla = (f'<a class="kalla" href="{escape(t["lank"]["url"])}" target="_blank" rel="noopener">{escape(t["lank"]["text"])}</a>' if "lank" in t
                  else f'<a class="kalla" href="#{t["kalla"]}">Källa: {escape(ids[t["kalla"]])}</a>')
-        ut.append(f'<template data-tips="{escape(t["id"])}" data-monster="{escape(t["monster"])}"><p>Du skrev ”<span class="ord"></span>”. {escape(t["text"])}</p>'
+        ut.append(f'<template data-tips="{escape(t["id"])}" data-monster="{escape(t["monster"])}" data-utom="{escape(t.get("utom", ""))}"><p>Du skrev ”<span class="ord"></span>”. {escape(t["text"])}</p>'
                   f'<p>Till exempel: ”{escape(o["falt"][nr - 1]["start"])} {escape(t["exempel"][str(nr)])}.”</p>{kalla}</template>')
     return "".join(ut)
 
@@ -226,7 +226,7 @@ assert all(("kalla" in t) != ("lank" in t) and t.get("lank", {"url": "https://"}
 
 
 def tips_for(nr, text):
-    """Samma val som i app.js: första typen som träffar i fältet."""
+    """Samma val som i app.js: första typen som träffar i fältet. "utom" prövas bara i app.js, sidans egna exempel använder det inte."""
     return next((t["id"] for t in tips if str(nr) in t["exempel"] and re.search(rf"(?<!\w)(?:{t['monster']})(?!\w)", text, re.I)), None)
 
 

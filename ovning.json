@@ -193,7 +193,7 @@
     "ordtips": [
       {
         "id": "etikett",
-        "monster": "(?:du|ni) (?:(?:alltid|ofta|ju|bara|verkligen) )*är (?:(?:så|ju|alltid|ofta|väldigt|för|bara|lite|rätt|ganska|en|ett|verkligen) )*(?:jätte)?(?:lat|slarvig|otrevlig|dryg|arrogant|opålitlig|oansvarig|omöjlig|oprofessionell|negativ|besvärlig|jobbig|hopplös|inkompetent|respektlös|nonchalant|egoistisk|självisk|elak|oengagerad|omotiverad|överkänslig|lättkränkt)[ae]?",
+        "monster": "(?:du|ni) (?:(?:alltid|ofta|ju|bara|verkligen|har) )*(?:är|var|varit|blir|blev) (?:(?:så|ju|alltid|ofta|väldigt|för|bara|lite|rätt|ganska|en|ett|verkligen) )*(?:jätte)?(?:lat|slarvig|otrevlig|dryg|arrogant|opålitlig|oansvarig|omöjlig|oprofessionell|negativ|besvärlig|jobbig|hopplös|inkompetent|respektlös|nonchalant|egoistisk|självisk|elak|oengagerad|omotiverad|överkänslig|lättkränkt)[ae]?",
         "text": "Det beskriver personen och är lätt att höra som kritik. Säg hellre vad som har hänt.",
         "exempel": {
           "1": "du har haft mycket att hålla reda på",
@@ -209,6 +209,7 @@
       {
         "id": "motiv",
         "monster": "(?:bryr|brydde) (?:dig|er) (?:inte|aldrig)|(?:inte|aldrig) (?:ens )?(?:bryr|brydde) (?:dig|er)|(?:du|ni) (?:(?:bara|ju|helt) )*(?:struntar|struntade|skiter|sket) i|med flit|med vilje",
+        "utom": "inte(?: (?:är|var|gör|gjorde|gjort))?(?: det)?",
         "text": "Det är en gissning om varför. Säg vad som hände och fråga om resten.",
         "exempel": {
           "2": "mina två senaste mejl är obesvarade",
@@ -219,6 +220,7 @@
       {
         "id": "generell",
         "monster": "alltid|aldrig|jämt|ständigt|hela tiden",
+        "utom": "inte|nästan",
         "text": "Den andra kan svara med ett enda undantag. När hände det senast?",
         "exempel": {
           "2": "rapporten kom efter lunch den 3 och den 10",

@@ -226,3 +226,9 @@ Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PAS
 reviewedAt: 2026-12-30. Ny funktion i "Tio minuter före samtalet", se `CONTEXT.md` och `BACKLOG.md` under samma rubrik. `sources.json` och bildspelet är orörda, `og.png` är omtagen. Punkten togs i förtid, skälet står i `BACKLOG.md`. Val som gjordes: varje tips har en egen exempelmening per fält, så att den går att läsa efter fältets start. Bara "du" och "ni" räknas som etikett, eftersom "du tycker att han är jobbig" är inkännande. Knappen delar rad med den nya rubriken "Du skriver" och behåller sin plats när den döljs, annars hoppar fältet man skriver i. Rosenberg-länken öppnas i ny flik, eftersom inget är sparat.
 
 Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS, WebKit och Firefox utan fel, axe-core 0 fel. Skärmdumpar sedda vid 393 och 1280 px och i tvingade färger. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare. Öppet för Patrik: tonen, ordlistan och om boken ska in i tabellen.
+
+## Prövning av ordtipsen 2026-12-30, grenen `forska13-prov/2026-12-30` (klar)
+
+reviewedAt: 2026-12-30. Funktionen använd som besökare och diffen läst av en annan agent än den som byggde. Fyra fel rättade: tipsen syntes inte efter "Se en för hård öppning", mjuka uttryck fick tips, dåtid missades, och knappen kunde skriva över text i äldre webbläsare. Detaljer i `BACKLOG.md` under Tio minuter före samtalet.
+
+Verifierat: `build.py` PASS (42 rader), `tsc --strict` PASS, `check_page.js` PASS och FAIL mot den gamla sidan, `check_refresh.py` PASS. Skärmdumpar sedda vid 393 och 1280 px. Inte prövat: riktig telefon med tangentbord, riktig skärmläsare, en riktig äldre Firefox (bara sidan med `:has()` bortplockat).

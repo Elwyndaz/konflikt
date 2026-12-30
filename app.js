@@ -151,7 +151,10 @@ const visaTips = (t) => {
   /** @type {DocumentFragment[]} */
   const nytt = [];
   for (const mall of /** @type {NodeListOf<HTMLTemplateElement>} */ (t.parentElement?.querySelectorAll('template') ?? [])) {
-    const ord = new RegExp(`(?:^|[^\\p{L}])(${mall.dataset.monster})(?!\\p{L})`, 'iu').exec(text)?.[1];
+    const { monster, utom } = mall.dataset;
+    // "inte alltid" och "inte med flit" är redan mjuka: de träffar utan grupp och hoppas över.
+    const mjukt = utom ? `(?:${utom}) (?:${monster})|` : '';
+    const ord = [...text.matchAll(new RegExp(`(?:^|[^\\p{L}])(?:${mjukt}(${monster}))(?!\\p{L})`, 'giu'))].find((m) => m[1])?.[1];
     if (!ord) continue;
     const tips = /** @type {DocumentFragment} */ (mall.content.cloneNode(true));
     /** @type {Element} */ (tips.querySelector('.ord')).textContent = ord;
@@ -164,8 +167,11 @@ const visaTips = (t) => {
   plats.dataset.visar = nyckel;
   plats.replaceChildren(...nytt);
 };
+const provaHard = /** @type {HTMLElement} */ (document.getElementById('prova-hard'));
 const visaOppning = () => {
   falten.forEach(visaTips);
+  // Knappen skriver över fälten, så den syns bara när alla är tomma. Här och inte med :has(), som äldre webbläsare saknar.
+  provaHard.style.visibility = falten.some((t) => t.value) ? 'hidden' : '';
   const egna = falten.flatMap((t) => {
     const start = t.dataset.start ?? '', slut = stada(t.value, start);
     if (!slut) return [];
@@ -183,11 +189,11 @@ const visaOppning = () => {
 oppningForm.addEventListener('input', visaOppning);
 visaOppning(); // det som skrevs innan skriptet kom
 oppningForm.addEventListener('reset', () => setTimeout(visaOppning)); // reset körs innan fälten töms
-// Knappen syns bara när alla fält är tomma (CSS), så den kan inte skriva över något.
-document.getElementById('prova-hard')?.addEventListener('click', () => {
+provaHard.addEventListener('click', () => {
   for (const t of falten) t.value = t.dataset.hard ?? '';
   visaOppning();
-  falten[0].focus(); // knappen försvinner
+  falten[0].focus({ preventScroll: true }); // knappen försvinner
+  falten[0].parentElement?.scrollIntoView(); // överst: tipset under fältet ska synas, även med tangentbordet uppe
 });
 
 const stor = /** @type {HTMLDialogElement} */ (document.getElementById('stor'));

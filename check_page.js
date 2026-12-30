@@ -521,6 +521,10 @@ const FILES = {
         [2, 'du aldrig lämnar rapporten i tid', 'generell:aldrig'], [2, 'ALDRIG', 'generell:ALDRIG'], [2, 'det är sent hela\n tiden', 'generell:hela tiden'], [3, 'jag jämt får vänta', 'generell:jämt'],
         [2, 'Du är alltid så slarvig', 'etikett:Du är alltid så slarvig'], [2, 'du alltid är slarvig', 'etikett:du alltid är slarvig'], [2, 'ni är\n lata', 'etikett:ni är lata'], [4, 'slutar säga att du är jättejobbig', 'etikett:du är jättejobbig'],
         [3, 'du inte bryr dig om oss andra', 'motiv:inte bryr dig'], [2, 'du struntar i mina mejl', 'motiv:du struntar i'], [2, 'du kom sent med flit, som alltid', 'motiv:med flit'],
+        // Det som har hänt skrivs oftast i dåtid. Ett medgivet undantag släcker bara sitt eget ord.
+        [2, 'du var otrevlig mot kunden', 'etikett:du var otrevlig'], [2, 'du har alltid varit så negativ', 'etikett:du har alltid varit så negativ'], [2, 'ni blev otrevliga', 'etikett:ni blev otrevliga'],
+        [2, 'du inte alltid svarar och aldrig ringer', 'generell:aldrig'],
+        [2, 'rapporten inte alltid kommer i tid', '-'], [2, 'du nästan aldrig svarar', '-'], [3, 'jag inte hela tiden kan vänta', '-'], [2, 'du inte gör det med flit', '-'], [2, 'det inte var med vilje', '-'],
         // Inkännande, önskan, känsla, någon annan och ord som bara liknar: inget tips.
         [1, 'du aldrig får lugn och ro', '-'], [4, 'alltid säger till i tid', '-'], [2, 'du är sen', '-'], [1, 'du är trött och ledsen', '-'], [3, 'situationen är jobbig', '-'],
         [1, 'du tycker att jag är dryg', '-'], [1, 'du tycker att han är jobbig', '-'], [2, 'du är latinlärare', '-'], [2, 'ojämt fördelat arbete', '-'], [2, 'du är inte slarvig', '-'], [3, 'jag struntar i lunchen', '-'], [2, ' \n ', '-'],
@@ -571,6 +575,9 @@ const FILES = {
       await d.waitForTimeout(50);
       const hard = 'etikett:du är slarvig | generell:aldrig | motiv:inte bryr dig | -';
       expect(vad('en hård öppning'), `${await synlig()} ${await d.evaluate(() => document.activeElement?.id)} ${await tips(d)}`, `false mening-1 ${hard}`);
+      // "Se en ..." ska visa tipset, inte bara fylla fältet: första meningen och dess tips mellan sidhuvudet och fönstrets övre två tredjedelar (tangentbordet).
+      const ruta = await d.evaluate(() => [document.querySelector('label[for=mening-1]'), document.getElementById('tips-1')].map((e) => /** @type {Element} */ (e).getBoundingClientRect()).map((r, i) => Math.round(i ? r.bottom : r.top)));
+      expect(vad(`första tipset syns efter knappen (${ruta})`), ruta[0] >= 77 && ruta[1] <= 568, true);
       const harda = [...o.falt.map((/** @type {any} */ f) => `${f.start} ${f.hard}.`), o.fraga].join(' ');
       expect(vad('hård öppning märkt som exempel'), await las(d, '.forbered'), 'Exempel: ' + harda);
       await d.locator('#visa-stort').click();
@@ -594,6 +601,15 @@ const FILES = {
       expect(vad('anrop och lagring'), `${anrop.join()} ${await d.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)}`, ' 0');
       await d.close();
     }
+  }
+
+  // Webbläsare utan :has() (Firefox före 121): knappen skriver annars över det besökaren har skrivit.
+  {
+    const gammal = await prov({ viewport: { width: 1280, height: 852 } });
+    await gammal.evaluate(() => { for (const s of document.querySelectorAll('style')) s.textContent = (s.textContent ?? '').replaceAll(':has(', ':finns-inte('); });
+    await gammal.locator('#mening-1').fill('du har haft det tungt');
+    expect('knappen utan :has() när något är skrivet', await gammal.locator('#prova-hard').isVisible(), false);
+    await gammal.close();
   }
 
   // "Öva på svaret": den andra reagerar på besökarens egen öppning. Tre reaktioner, tre svar i varje, inget märkt som rätt.
