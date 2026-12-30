@@ -549,6 +549,33 @@ const FILES = {
         await d.keyboard.press(tangent);
         expect(vad(tangent), `${await lage(d)} ${await d.evaluate(() => document.activeElement?.textContent)}`, `${exemplet(n)} ${s[n].knapp}`);
       }
+      // I en kolumn ligger öppningen under fyra fält: länken syns ihop med knapparna och leder till hela öppningen.
+      const lasOppningen = d.locator('.valj-situation .till-rad');
+      expect(vad('länken Läs öppningen syns'), await lasOppningen.isVisible(), width < 900);
+      if (await lasOppningen.isVisible()) {
+        // Även med WCAG:s textavstånd (1.4.12). Utan övergångar: sajtens 0,01 ms ärvs nivå för nivå och ger annars det gamla måttet.
+        for (const avstand of ['normal', '.12em']) {
+          const stil = await d.addStyleTag({ content: `*{letter-spacing:${avstand}!important;transition:none!important}` });
+          expect(vad(`länken: höjd, krockar med rubriken (${avstand})`), await lasOppningen.evaluate((/** @type {Element} */ a) => {
+            const h = document.createRange(), r = a.getBoundingClientRect();
+            h.selectNodeContents(/** @type {Element} */ (document.getElementById('situation-rubrik')));
+            return `${r.height >= 44} ${h.getBoundingClientRect().right > r.left}`;
+          }), 'true false');
+          await stil.evaluate((/** @type {Element} */ s) => s.remove());
+        }
+        await knapp(2).scrollIntoViewIfNeeded();
+        await lasOppningen.focus();
+        await d.keyboard.press('Enter');
+        await d.waitForTimeout(50);
+        expect(vad('Läs öppningen: rubrik och öppning i fönstret'), await d.evaluate(() => {
+          const topp = document.getElementById('din-oppning')?.getBoundingClientRect().top ?? -1, huvud = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+          return topp >= huvud && (document.getElementById('oppning-text')?.getBoundingClientRect().bottom ?? Infinity) <= innerHeight;
+        }), true);
+        await d.keyboard.press('Tab');
+        expect(vad('Läs öppningen: nästa tabbstopp'), await d.evaluate(() => document.activeElement?.id), 'visa-stort');
+        await d.goBack();
+        expect(vad('bakåt från öppningen'), await lage(d), exemplet(2));
+      }
       // Stora vyn och urklippet med tomma fält: valt läges exempel.
       await d.locator('#visa-stort').click();
       expect(vad('stora vyn'), await las(d, '#stor'), 'Exempel: ' + hel(s[2].exempel));
@@ -880,7 +907,7 @@ const FILES = {
       await las('omladdning', tomt);
       expect(`ikryssat efter omladdning vid ${width}px`, await d.locator('#din-konflikt input:checked').count(), 0);
       // I en kolumn ligger rådet under alla kryss, utanför fönstret: länken under statusraden säger att det finns och går dit.
-      const tillRad = d.locator('.till-rad');
+      const tillRad = d.locator('#din-konflikt .till-rad');
       expect(`länk till rådet utan kryss vid ${width}px`, await tillRad.isVisible(), false);
       await ruta(1).click();
       await d.waitForTimeout(100); // sajtens regel för reducerad rörelse ger även visibility en övergång på 0,01 ms

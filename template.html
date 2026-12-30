@@ -139,7 +139,11 @@
 .reaktioner [aria-pressed=false]:hover{color:var(--accent);background:transparent}
 @media(forced-colors:active){.reaktioner [aria-pressed=true]{forced-color-adjust:none;color:HighlightText;background:Highlight;border-color:Highlight}}
 /* Vad gäller samtalet? Samma knappar som reaktionerna, sex i rad när det finns plats. */
-.valj-situation{margin-top:16px}
+/* I en kolumn ligger öppningen under fyra fält, utanför fönstret: länken på rubrikraden visar att den finns, som "Läs rådet". */
+.valj-situation{position:relative;margin-top:16px}
+.valj-situation .till-rad{top:-11px;visibility:visible}
+.valj-situation h3{margin-right:7.5em} /* med större textavstånd bryts rubriken i stället för att gå in under länken */
+#din-oppning:focus:not(:focus-visible){outline:none}
 .situationer{grid-template-columns:repeat(2,1fr);margin:10px 0 0}
 .valj-situation+.forbered{margin-top:22px}
 @media(min-width:900px){.situationer{grid-template-columns:repeat(6,1fr);max-width:1240px}}

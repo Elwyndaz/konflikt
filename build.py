@@ -189,10 +189,10 @@ def oppning_html(o):
         for i, (f, exempel, hard) in enumerate(zip(o["falt"], forsta["exempel"], forsta["hard"]), 1))
     text = "".join(f'<p>{escape(f["start"])} {escape(e)}.</p>' for f, e in zip(o["falt"], forsta["exempel"])) + f'<p>{escape(o["fraga"])}</p>'
     rubrik = 'Din öppning <span class="exempel">Exempel</span>'
-    return (f'<div class="valj-situation"><h3 id="situation-rubrik">Vad gäller samtalet?</h3><div class="reaktioner situationer" role="group" aria-labelledby="situation-rubrik">{knappar}</div></div>\n'
+    return (f'<div class="valj-situation"><h3 id="situation-rubrik">Vad gäller samtalet?</h3><div class="reaktioner situationer" role="group" aria-labelledby="situation-rubrik">{knappar}</div><a href="#din-oppning" class="till-rad">Läs öppningen</a></div>\n'
             f'<div class="forbered"><form id="oppning-form" autocomplete="off"><div class="skriv-rad"><h3>Du skriver</h3>'
             f'<button type="button" class="btn-outline" id="prova-hard">Se en för hård öppning</button></div>\n{falt}</form>\n'
-            f'<div><h3>{rubrik}</h3><div class="oppning-text" id="oppning-text">{text}</div>'
+            f'<div><h3 id="din-oppning" tabindex="-1">{rubrik}</h3><div class="oppning-text" id="oppning-text">{text}</div>'
             '<p class="hogt">Säg den högt en gång. Resten av samtalet går inte att skriva i förväg.</p>'
             '<p class="forbered-knappar"><button type="button" class="btn-primary" id="visa-stort">Visa stort</button>'
             '<button type="button" class="btn-outline" id="kopiera-oppning">Kopiera</button>'
